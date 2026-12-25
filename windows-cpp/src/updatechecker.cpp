@@ -47,7 +47,9 @@ void UpdateChecker::onReply(QNetworkReply *reply) {
     QString tagName    = obj.value("tag_name").toString();
     QString releaseUrl = obj.value("html_url").toString();
 
+    // Only Windows installs updates itself; other platforms get the release page.
     QString downloadUrl;
+#ifdef Q_OS_WIN
     for (const auto &asset : obj.value("assets").toArray()) {
         QString name = asset.toObject().value("name").toString();
         if (name.endsWith(".exe", Qt::CaseInsensitive)) {
@@ -55,6 +57,7 @@ void UpdateChecker::onReply(QNetworkReply *reply) {
             break;
         }
     }
+#endif
 
     if (tagName.isEmpty()) {
         emit checkFinished(false, QString(), QString(), QString());

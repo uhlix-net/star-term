@@ -11,3 +11,4 @@ __pycache__/
 *.pem
 windows/installer/Output/
 windows-cpp/installer/*.exe
+linux/dist/

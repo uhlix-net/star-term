@@ -8,7 +8,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # vcpkg toolchain should be set via -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)
 find_package(OpenSSL REQUIRED)
-find_package(Libssh2 REQUIRED)
+if(WIN32)
+    find_package(Libssh2 REQUIRED)
+else()
+    # Distribution packages provide pkg-config files, not always CMake ones.
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(LIBSSH2 REQUIRED IMPORTED_TARGET libssh2)
+    pkg_check_modules(LIBSECRET REQUIRED IMPORTED_TARGET libsecret-1)
+    add_library(Libssh2::libssh2 ALIAS PkgConfig::LIBSSH2)
+endif()
 
 # ActiveQt container — hosts the Microsoft Terminal Services ActiveX control
 # used by the embedded RDP pane. Windows-only module.
@@ -26,17 +34,12 @@ set(SOURCES
     src/debug.cpp
     src/theme.cpp
     src/icons.cpp
-    src/secretstore.cpp
     src/vt100.cpp
     src/starship.cpp
     src/terminalwidget.cpp
     src/sshsession.cpp
-    src/wslsession.cpp
-    src/wsldialog.cpp
     src/statsworker.cpp
     src/updatechecker.cpp
-    src/rdppane.cpp
-    src/rdpcredprompt.cpp
     src/sessionpane.cpp
     src/sidebar.cpp
     src/remotebrowser.cpp
@@ -58,12 +61,8 @@ set(HEADERS
     src/terminalwidget.h
     src/terminalsession.h
     src/sshsession.h
-    src/wslsession.h
-    src/wsldialog.h
     src/statsworker.h
     src/updatechecker.h
-    src/rdppane.h
-    src/rdpcredprompt.h
     src/sessionpane.h
     src/sidebar.h
     src/remotebrowser.h
@@ -72,6 +71,24 @@ set(HEADERS
     src/mainwindow.h
     src/statusbar.h
 )
+
+if(WIN32)
+    list(APPEND SOURCES
+        src/secretstore.cpp
+        src/wslsession.cpp
+        src/wsldialog.cpp
+        src/rdppane.cpp
+        src/rdpcredprompt.cpp
+    )
+    list(APPEND HEADERS src/wslsession.h src/wsldialog.h src/rdppane.h src/rdpcredprompt.h)
+else()
+    list(APPEND SOURCES
+        src/secretstore_linux.cpp
+        src/localsession.cpp
+        src/rdppane_linux.cpp
+    )
+    list(APPEND HEADERS src/localsession.h src/rdppane_linux.h)
+endif()
 
 if(WIN32)
     # app.rc embeds app.ico into the .exe so Windows shows the correct icon.
@@ -119,6 +136,11 @@ target_link_libraries(star_term PRIVATE
 if(WIN32)
     # crypt32: DPAPI (CryptProtectData) for stored SSH key passphrases.
     target_link_libraries(star_term PRIVATE ws2_32 crypt32 Qt6::AxContainer)
+else()
+    # util: forkpty() for the local shell tab.
+    target_link_libraries(star_term PRIVATE PkgConfig::LIBSECRET util)
+    include(GNUInstallDirs)
+    install(TARGETS star_term RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 # After each Windows build: deploy Qt runtime DLLs and copy vcpkg DLLs next

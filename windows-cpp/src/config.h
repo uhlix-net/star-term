@@ -1,4 +1,12 @@
 #pragma once
+#include <QtGlobal>
+
+// Terminal font used until the user picks one.
+#ifdef Q_OS_WIN
+inline constexpr const char *DEFAULT_TERMINAL_FONT = "Courier New";
+#else
+inline constexpr const char *DEFAULT_TERMINAL_FONT = "DejaVu Sans Mono";
+#endif
 #include <QString>
 #include <QJsonObject>
 #include <QJsonArray>

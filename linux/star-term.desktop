@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Star Term
+GenericName=SSH Terminal
+Comment=SSH terminal with remote file browser, macros and RDP
+Exec=star-term
+Icon=star-term
+Terminal=false
+Categories=Network;RemoteAccess;System;TerminalEmulator;
+Keywords=ssh;terminal;sftp;rdp;
+StartupWMClass=star-term
