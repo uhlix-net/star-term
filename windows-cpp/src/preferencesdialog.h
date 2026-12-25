@@ -39,6 +39,8 @@ private:
     QWidget *buildSSHTab();
 
     QComboBox     *m_themeCombo       = nullptr;
+    QCheckBox     *m_showShip = nullptr;
+    QCheckBox     *m_rotateShip = nullptr;
     QCheckBox     *m_debugCheck       = nullptr;
     QFontComboBox *m_fontCombo        = nullptr;
     QComboBox     *m_sizeCombo        = nullptr;

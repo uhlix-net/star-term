@@ -92,6 +92,7 @@ inline QList<TerminalColorTheme> builtinTerminalThemes() {
 // -----------------------------------------------------------------------
 // Active (mutable) global palette — updated by setColorTheme()
 // -----------------------------------------------------------------------
+inline QString activeTerminalTheme = "Default";
 inline QString DEFAULT_FG = "#AAAAAA";
 inline QString DEFAULT_BG = "#000000";
 inline QMap<QString,QString> g_termPalette = {
@@ -106,6 +107,7 @@ inline QMap<QString,QString> g_termPalette = {
 inline void setColorTheme(const QString &name) {
     for (const TerminalColorTheme &t : builtinTerminalThemes()) {
         if (t.name == name) {
+            activeTerminalTheme = name;
             DEFAULT_FG    = t.fg;
             DEFAULT_BG    = t.bg;
             g_termPalette = t.palette;

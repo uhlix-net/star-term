@@ -6,6 +6,42 @@
 class CopyTest : public QObject {
     Q_OBJECT
 private slots:
+    void shipModes() {
+        TerminalWidget terminal;
+        terminal.resize(800, 500);
+        terminal.feed("deploy@web-01:~$ uptime");
+        terminal.show();
+        auto image = [&] { return terminal.grab().toImage(); };
+        const auto original = image();
+        QJsonObject prefs{{"theme", "uhlix"}};
+        terminal.applyPreferences(prefs);
+        const auto first = image();
+        QTRY_VERIFY(image() != first);
+        terminal.hide();
+        const auto hidden = image();
+        QTest::qWait(150);
+        QCOMPARE(image(), hidden);
+        terminal.show();
+        QTRY_VERIFY(image() != hidden);
+        prefs["uhlix_rotate_ship"] = false;
+        terminal.applyPreferences(prefs);
+        const auto paused = image();
+        QTest::qWait(150);
+        QCOMPARE(image(), paused);
+        prefs["uhlix_show_ship"] = false;
+        terminal.applyPreferences(prefs);
+        QVERIFY(image() != paused);
+        prefs["uhlix_show_ship"] = true;
+        terminal.applyPreferences(prefs);
+        QCOMPARE(image(), paused);
+        prefs["uhlix_rotate_ship"] = true;
+        for (const auto &theme : {"light", "dark"}) {
+            prefs["theme"] = theme;
+            terminal.applyPreferences(prefs);
+            QCOMPARE(image(), original);
+        }
+    }
+
     void switchModes() {
         TerminalWidget terminal;
         terminal.feed("hello world");
@@ -35,7 +71,7 @@ private slots:
         ctrlC();
         QCOMPARE(sent, QByteArray(1, 3));
 
-        terminal.setCopyOnSelect(true);
+        terminal.applyPreferences({{"copy_on_select", true}});
         clipboard->setText("unchanged");
         QTest::mouseClick(&terminal, Qt::LeftButton, {}, first);
         QCOMPARE(clipboard->text(), QString("unchanged"));

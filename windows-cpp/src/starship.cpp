@@ -1,0 +1,128 @@
+#include "starship.h"
+
+#include <QPainter>
+#include <QVector3D>
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+namespace {
+// Star Term's chevron model, adapted from the Uhlix product page's
+// starship-bg.js. Keep the mesh immutable and share it across terminals.
+using Point = QVector3D;
+struct Face {
+    std::vector<Point> vertices;
+    QColor color;
+    Point center;
+};
+
+std::vector<Face> buildShip() {
+    std::vector<Face> mesh;
+    auto face = [&](std::vector<Point> points, QColor color) {
+        Point sum;
+        for (auto point : points) sum += point;
+        const Point center = sum / float(points.size());
+        mesh.push_back({std::move(points), color, center});
+    };
+    const QColor hull("#55718c"), edge("#304762"), trim("#ffb173"), light("#6fdbba");
+    // Each strip has a top deck and darker vertical sides.
+    auto deck = [&](std::vector<Point> top, float height, QColor paint) {
+        for (size_t i = 0; i < top.size(); ++i) {
+            Point a = top[i], b = top[(i+1) % top.size()], down(0,height,0);
+            face({a,b,b-down,a-down}, edge);
+        }
+        face(top, paint);
+    };
+    for (float side : {-1.f, 1.f}) {
+        // Divide the swept wings into panels for depth sorting during the orbit.
+        for (int i = 0; i < 10; ++i) {
+            auto wing = [side](float t, float u) {
+                Point outer(7.2f*t, .8f, 10*t-5);
+                Point inner(4.6f*t, .8f, 6.6f*t-1.6f);
+                Point p = outer*(1-u) + inner*u;
+                p.setX(side*p.x());
+                return p;
+            };
+            float a = i*.1f, b = (i+1)*.1f;
+            Point p = wing(a,0), q = wing(b,0), r = wing(b,1), s = wing(a,1);
+            Point down(0,1.5f,0);
+            const auto panel = i%2 ? hull : hull.lighter(108);
+            face({p,q,wing(b,.18f),wing(a,.18f)}, panel);
+            face({wing(a,.4f),wing(b,.4f),r,s}, panel);
+            face({p,q,q-down,p-down},edge);
+            face({s,r,r-down,s-down},edge);
+            if (i == 9) face({q,r,r-down,q-down},edge);
+            face({wing(a,.18f),wing(b,.18f),
+                  wing(b,.4f),wing(a,.4f)},trim);
+        }
+        deck({{4.7f*side,0,3.6f},{8.3f*side,0,3.6f},{8.3f*side,0,4.7f},{4.7f*side,0,4.7f}},.35f,hull);
+        // Cylindrical engine pods with luminous intake and exhaust caps.
+        auto ring = [side](int i, float z, float radius) {
+            float angle = i*6.2831853f/16;
+            return Point(side*8.3f + radius*std::cos(angle), -.65f + radius*std::sin(angle),z);
+        };
+        for (int i = 0; i < 16; ++i) {
+            for (int j = 0; j < 8; ++j) {
+                float z = .85f + j*.94f;
+                QColor paint = i == (side > 0 ? 1 : 6) ? trim :
+                    hull.lighter(80 + int(50*std::sin(i*6.2831853f/16)));
+                face({ring(i,z,.62f),ring(i+1,z,.62f),
+                      ring(i+1,z+.94f,.62f),ring(i,z+.94f,.62f)},paint);
+            }
+            face({ring(i,.85f,.62f),ring(i+1,.85f,.62f),ring(0,.42f,0)},light);
+            face({ring(i,8.37f,.62f),ring(i+1,8.37f,.62f),
+                  ring(i+1,9,.37f),ring(i,9,.37f)},edge);
+            face({ring(i,9,.37f),ring(i+1,9,.37f),ring(0,9,0)},light);
+        }
+    }
+    for (int i = 0; i < 10; ++i) {
+        float z = i*.95f - 2.55f;
+        deck({{-1.1f,.6f,z},{1.1f,.6f,z},{1.1f,.6f,z+.95f},{-1.1f,.6f,z+.95f}},
+             1.5f,hull.lighter(120));
+    }
+    for (int layer = 0; layer < 2; ++layer) {
+        std::vector<Point> rim;
+        for (int i = 0; i < 8; ++i) {
+            float a = i*.78539816f, radius = layer ? .65f : 1.5f;
+            rim.emplace_back(radius*std::cos(a),layer ? 1.7f : 1.3f,1.2f+radius*std::sin(a));
+        }
+        deck(rim,layer ? .4f : .65f,layer ? light : hull.lighter(150));
+    }
+    return mesh;
+}
+} // namespace
+
+void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &background) {
+    static const auto mesh = buildShip();
+    const Point right(-std::sin(angle),0,std::cos(angle));
+    const Point camera(.91*std::cos(angle),.415,.91*std::sin(angle));
+    const Point up = Point::crossProduct(right,camera);
+    struct Projected { float depth; const Face *face; };
+    std::vector<Projected> order;
+    order.reserve(mesh.size());
+    for (auto &f : mesh) order.push_back({Point::dotProduct(f.center,camera),&f});
+    std::sort(order.begin(),order.end(),[](auto a, auto b) { return a.depth < b.depth; });
+
+    p.save();
+    p.translate(bounds.center());
+    const double scale = bounds.width()/24.;
+    p.scale(scale,scale);
+    p.setRenderHint(QPainter::Antialiasing);
+    // Preblend opaque faces so hidden surfaces cannot shine through the hull.
+    auto blend = [](int bg, int fg) { return (bg*81 + fg*19)/100; };
+    QPolygonF poly;
+    for (auto item : order) {
+        poly.clear();
+        for (auto point : item.face->vertices) {
+            point.setZ(point.z()-1.5f);
+            poly << QPointF(Point::dotProduct(point,right),-Point::dotProduct(point,up));
+        }
+        const auto &c = item.face->color;
+        QColor paint(blend(background.red(),c.red()), blend(background.green(),c.green()),
+                     blend(background.blue(),c.blue()));
+        p.setPen(QPen(paint,.025));
+        p.setBrush(paint);
+        p.drawPolygon(poly);
+    }
+    p.restore();
+}

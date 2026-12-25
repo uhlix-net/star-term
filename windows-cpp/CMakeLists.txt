@@ -27,6 +27,7 @@ set(SOURCES
     src/icons.cpp
     src/secretstore.cpp
     src/vt100.cpp
+    src/starship.cpp
     src/terminalwidget.cpp
     src/sshsession.cpp
     src/wslsession.cpp

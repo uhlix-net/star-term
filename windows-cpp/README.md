@@ -157,6 +157,17 @@ The C++ edition reads and writes the same settings files as the Python edition:
 
 Sessions and settings saved by the Python edition carry over automatically.
 
+## Uhlix terminal background
+
+Choose **Settings → Preferences → General → Appearance → Uhlix** to enable
+the navy and apricot theme. The Star Term ship rotates slowly behind SSH
+and WSL text. Clear **Rotate ship** to hold its current angle, or clear
+**Show ship in terminal background** to remove it. Click **OK** to save.
+
+The two choices are independent and persist across launches. Hidden tabs
+stop animating. Light and Dark never display the ship. The terminal color
+scheme under **Terminal** still controls ANSI colors.
+
 ## Copying terminal text
 
 In **Settings → Preferences → Terminal → Copy selection**, choose **Press Ctrl+C**

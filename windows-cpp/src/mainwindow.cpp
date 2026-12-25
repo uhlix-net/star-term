@@ -696,7 +696,7 @@ void MainWindow::openWslDialog() {
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
-    pane->terminal->setCopyOnSelect(settings.value("copy_on_select").toBool());
+    pane->terminal->applyPreferences(settings);
     addPane(pane);
 
     connect(pane, &SessionPane::reconnectRequested, this, [this, pane]() {
@@ -804,7 +804,7 @@ void MainWindow::connectSession(const QJsonObject &params, const QString &name) 
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
-    pane->terminal->setCopyOnSelect(settings.value("copy_on_select").toBool());
+    pane->terminal->applyPreferences(settings);
     addPane(pane);
 
     connect(pane, &SessionPane::reconnectRequested, this, [this, pane]() {
@@ -1045,7 +1045,6 @@ void MainWindow::openPreferencesDialog() {
         QJsonObject newTermSettings = dlg.getTerminalSettings();
         setColorTheme(newTermSettings["color_theme"].toString("Default"));
         for (SessionPane *pane : m_panes) {
-            pane->terminal->setCopyOnSelect(newTermSettings["copy_on_select"].toBool());
             pane->applySettings(
                 newTermSettings["font_family"].toString(),
                 newTermSettings["font_size"].toInt(),
@@ -1061,6 +1060,7 @@ void MainWindow::openPreferencesDialog() {
         for (auto it = newGenSettings.begin(); it != newGenSettings.end(); ++it)
             settings[it.key()] = it.value();
         saveSettings(settings);
+        for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
         clearStylesheetCache();
         qApp->setStyleSheet(
             getStylesheet(settings.value("theme").toString("dark")));

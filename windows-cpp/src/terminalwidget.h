@@ -1,5 +1,7 @@
 #pragma once
 #include <QWidget>
+#include <QJsonObject>
+#include <QTimer>
 #include <QFont>
 #include <QScrollBar>
 #include <QSize>
@@ -19,7 +21,7 @@ public:
 
     void  feed(const QByteArray &data);
     void  applySettings(const QString &fontFamily, int fontSize, const QString &cursorStyle);
-    void  setCopyOnSelect(bool enabled) { m_copyOnSelect = enabled; }
+    void  applyPreferences(const QJsonObject &settings);
     void  scrollLines(int lines);
 
     QSize sizeHint() const override;
@@ -32,6 +34,8 @@ signals:
 
 protected:
     bool  focusNextPrevChild(bool next) override;
+    void  showEvent(QShowEvent *event) override;
+    void  hideEvent(QHideEvent *event) override;
     void  paintEvent(QPaintEvent *event) override;
     void  keyPressEvent(QKeyEvent *event) override;
     void  resizeEvent(QResizeEvent *event) override;
@@ -53,6 +57,14 @@ private:
     bool           cellInSelection(int col, int row) const;
     QString        selectedText() const;
     void           clearSelection();
+
+    void updateShipTimer();
+    QRect shipBounds() const;
+    QTimer m_shipTimer;
+    double m_shipAngle = .85;
+    bool m_uhlix = false;
+    bool m_showShip = false;
+    bool m_rotateShip = false;
 
     // Selection state (all in display-row coords, 0..rows-1)
     bool m_selecting   = false;

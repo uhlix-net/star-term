@@ -52,10 +52,24 @@ QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
     QWidget *w = new QWidget;
 
     m_themeCombo = new QComboBox;
-    m_themeCombo->addItems({"Dark", "Light"});
-    m_themeCombo->setCurrentText(themeName == "light" ? "Light" : "Dark");
+    m_themeCombo->addItems({"Dark", "Light", "Uhlix"});
+    m_themeCombo->setCurrentText(themeName == "uhlix" ? "Uhlix" :
+                                 themeName == "light" ? "Light" : "Dark");
 
     QJsonObject settings = loadSettings();
+    m_showShip = new QCheckBox("Show ship in terminal background");
+    m_rotateShip = new QCheckBox("Rotate ship");
+    m_showShip->setChecked(settings.value("uhlix_show_ship").toBool(true));
+    m_rotateShip->setChecked(settings.value("uhlix_rotate_ship").toBool(true));
+    auto updateShipControls = [this] {
+        const bool uhlix = m_themeCombo->currentText() == "Uhlix";
+        m_showShip->setVisible(uhlix);
+        m_rotateShip->setVisible(uhlix);
+        m_rotateShip->setEnabled(m_showShip->isChecked());
+    };
+    connect(m_themeCombo, &QComboBox::currentTextChanged, this, updateShipControls);
+    connect(m_showShip, &QCheckBox::toggled, this, updateShipControls);
+
     m_debugCheck = new QCheckBox("Enable debug logging");
     m_debugCheck->setChecked(settings.value("debug").toBool(false));
 
@@ -69,6 +83,9 @@ QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
 
     QFormLayout *form = new QFormLayout(w);
     form->addRow("Appearance:", m_themeCombo);
+    form->addRow(m_showShip);
+    form->addRow(m_rotateShip);
+    updateShipControls();
     form->addRow(m_debugCheck);
     form->addRow(debugNote);
     return w;
@@ -77,6 +94,8 @@ QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
 QJsonObject PreferencesDialog::getGeneralSettings() const {
     QJsonObject s;
     s["theme"] = m_themeCombo->currentText().toLower();
+    s["uhlix_show_ship"] = m_showShip->isChecked();
+    s["uhlix_rotate_ship"] = m_rotateShip->isChecked();
     s["debug"] = m_debugCheck->isChecked();
     return s;
 }

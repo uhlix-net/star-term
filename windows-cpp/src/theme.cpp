@@ -35,6 +35,12 @@ static ThemeColors DARK_COLORS = {
     "#ff6b7a",  // ERROR_TEXT    -- warm red, legible on the navy background
 };
 
+static const ThemeColors UHLIX_COLORS = {
+    "#0b111b", "#14202e", "#101925", "#2b3a4b", "#f3f6f9", "#bac6d3",
+    "#ffb173", "#ffc08d", "#50382d", "#0b111b", "#1b2b3d", "#283b51",
+    "#ffb173", "#101925", "#1b2b3d", "#34475c", "#506680", "#ff8984"
+};
+
 static ThemeColors LIGHT_COLORS = {
     "#f3f3f3",  // BG            -- neutral window gray, no color cast
     "#ffffff",  // PANEL_BG
@@ -368,9 +374,13 @@ QSplitter::handle {
 static QMap<QString, QString> s_cache;
 
 QString getStylesheet(const QString &name) {
-    QString key = (name == "light") ? "light" : "dark";
+    QString key = (name == "light" || name == "uhlix") ? name : "dark";
     if (s_cache.contains(key)) return s_cache[key];
-    QString ss = buildStylesheet(key == "light" ? LIGHT_COLORS : DARK_COLORS);
+    QString ss = buildStylesheet(key == "uhlix" ? UHLIX_COLORS :
+                                 key == "light" ? LIGHT_COLORS : DARK_COLORS);
+    if (key == "uhlix")
+        ss += "QToolButton:checked, QToolButton:pressed, QPushButton:checked, "
+              "QPushButton:pressed { color: #1c120b; }";
     s_cache[key] = ss;
     return ss;
 }
