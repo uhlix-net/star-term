@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxblue" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#a0b8cd"/>
+<stop offset=".58" stop-color="#7397b5"/>
+<stop offset="1" stop-color="#5f7d96"/>
+</linearGradient>
+</defs>
+<path fill="url(#pfxblue)" d="M2 11L9 2 16 11H11.5V14Q11.5 17 15 17H22V21H14Q6.5 21 6.5 14V11Z"/>
+</svg>

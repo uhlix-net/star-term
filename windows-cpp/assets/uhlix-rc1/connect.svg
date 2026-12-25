@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxmint" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#9de7d0"/>
+<stop offset=".58" stop-color="#6fdbba"/>
+<stop offset="1" stop-color="#5cb69a"/>
+</linearGradient>
+</defs>
+<path fill="url(#pfxmint)" d="M4 4Q4 1 7 2.5L21 10.3Q23.5 12 21 13.7L7 21.5Q4 23 4 20Z"/>
+<path fill="#ffffff" fill-opacity="0.27" d="M6 5L16 10 6 8Z"/>
+</svg>

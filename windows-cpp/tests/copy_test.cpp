@@ -1,11 +1,107 @@
 #include "terminalwidget.h"
+#include "updatechecker.h"
 
+#include "preferencesdialog.h"
+#include "icons.h"
+
+#include <QComboBox>
+#include <QTabWidget>
+#include <QTemporaryDir>
 #include <QClipboard>
 #include <QTest>
 
 class CopyTest : public QObject {
     Q_OBJECT
+private:
+    QTemporaryDir profile;
+    QByteArray previousAppData = qgetenv("APPDATA");
+
 private slots:
+    void initTestCase() {
+        QVERIFY(profile.isValid());
+        QVERIFY(qputenv("APPDATA", profile.path().toUtf8()));
+    }
+
+    void cleanupTestCase() {
+        if (previousAppData.isNull()) qunsetenv("APPDATA");
+        else qputenv("APPDATA", previousAppData);
+    }
+
+    void appearanceSelection() {
+        PreferencesDialog dialog(nullptr, "Courier New", 10, "underline", "light");
+        dialog.show();
+        auto *tabs = dialog.findChild<QTabWidget *>();
+        auto *appearance = dialog.findChild<QComboBox *>("applicationTheme");
+        auto *palette = dialog.findChild<QComboBox *>("terminalColors");
+        QVERIFY(tabs && appearance && palette);
+        QCOMPARE(appearance->currentText(), QString("Light"));
+        for (int i = 0; i < tabs->count(); ++i) {
+            tabs->setCurrentIndex(i);
+            QVERIFY(appearance->isVisible());
+        }
+        palette->setCurrentText("Nord");
+        QCOMPARE(appearance->currentText(), QString("Light"));
+        palette->setCurrentText("Uhlix");
+        QCOMPARE(dialog.getGeneralSettings()["theme"].toString(), QString("uhlix"));
+        QCOMPARE(dialog.getTerminalSettings()["color_theme"].toString(), QString("Uhlix"));
+        auto expected = QIcon(":/uhlix/terminal.svg").pixmap(24);
+        QVERIFY(!expected.isNull());
+        QCOMPARE(Icons::sshIcon().pixmap(24).toImage(), expected.toImage());
+    }
+
+    void releaseCandidateOrder() {
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.0", "0.8.1rc1") < 0);
+        QCOMPARE(UpdateChecker::cmpVersion("v0.8.1rc1", "0.8.1rc1"), 0);
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.1rc10", "0.8.1rc2") > 0);
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.1", "0.8.1rc1") > 0);
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.2", "0.8.1rc1") > 0);
+    }
+
+    void shipModes() {
+        TerminalWidget terminal;
+        terminal.applyPreferences({{"theme", "dark"}});
+        terminal.resize(800, 500);
+        terminal.feed("deploy@web-01:~$ uptime");
+        terminal.show();
+        auto image = [&] { return terminal.grab().toImage(); };
+        const auto original = image();
+        QJsonObject prefs{{"theme", "uhlix"}};
+        terminal.applyPreferences(prefs);
+        const auto first = image();
+        QTRY_VERIFY(image() != first);
+        terminal.hide();
+        const auto hidden = image();
+        QTest::qWait(150);
+        QCOMPARE(image(), hidden);
+        terminal.show();
+        QTRY_VERIFY(image() != hidden);
+        prefs["uhlix_rotate_ship"] = false;
+        terminal.applyPreferences(prefs);
+        const auto paused = image();
+        QTest::qWait(150);
+        QCOMPARE(image(), paused);
+        prefs["uhlix_ship_brightness"] = 100;
+        terminal.applyPreferences(prefs);
+        const auto bright = image();
+        QVERIFY(bright != paused);
+        prefs["uhlix_ship_brightness"] = 1;
+        terminal.applyPreferences(prefs);
+        QVERIFY(image() != bright);
+        prefs.remove("uhlix_ship_brightness");
+        prefs["uhlix_show_ship"] = false;
+        terminal.applyPreferences(prefs);
+        QVERIFY(image() != paused);
+        prefs["uhlix_show_ship"] = true;
+        terminal.applyPreferences(prefs);
+        QCOMPARE(image(), paused);
+        prefs["uhlix_rotate_ship"] = true;
+        for (const auto &theme : {"light", "dark"}) {
+            prefs["theme"] = theme;
+            terminal.applyPreferences(prefs);
+            QCOMPARE(image(), original);
+        }
+    }
+
     void switchModes() {
         TerminalWidget terminal;
         terminal.feed("hello world");
@@ -35,7 +131,12 @@ private slots:
         ctrlC();
         QCOMPARE(sent, QByteArray(1, 3));
 
-        terminal.setCopyOnSelect(true);
+        sent.clear();
+        QTest::keyClick(&terminal, Qt::Key_V, Qt::ControlModifier);
+        QCOMPARE(sent, QByteArray("hello"));
+        sent = QByteArray(1, 3);
+
+        terminal.applyPreferences({{"copy_on_select", true}});
         clipboard->setText("unchanged");
         QTest::mouseClick(&terminal, Qt::LeftButton, {}, first);
         QCOMPARE(clipboard->text(), QString("unchanged"));
@@ -43,6 +144,13 @@ private slots:
         QCOMPARE(clipboard->text(), QString("hello"));
         ctrlC();
         QCOMPARE(sent, QByteArray(2, 3));
+
+        sent.clear();
+        QTest::mouseClick(&terminal, Qt::RightButton, {}, first);
+        QCOMPARE(sent, QByteArray("hello"));
+        sent.clear();
+        QTest::keyClick(&terminal, Qt::Key_V, Qt::ControlModifier);
+        QCOMPARE(sent, QByteArray(1, 0x16));
     }
 };
 

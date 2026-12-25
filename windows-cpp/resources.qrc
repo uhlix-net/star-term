@@ -3,5 +3,21 @@
         <file alias="icon.png">assets/star-term-icon-512.png</file>
         <file alias="logo-light.png">assets/uhlix-net-logo.png</file>
         <file alias="logo-dark.png">assets/uhlix-net-logo-inverted-transparent.png</file>
+        <file alias="uhlix/connect.svg">assets/uhlix-rc1/connect.svg</file>
+        <file alias="uhlix/disconnect.svg">assets/uhlix-rc1/disconnect.svg</file>
+        <file alias="uhlix/sidebartoggle.svg">assets/uhlix-rc1/sidebartoggle.svg</file>
+        <file alias="uhlix/multiexec.svg">assets/uhlix-rc1/multiexec.svg</file>
+        <file alias="uhlix/log.svg">assets/uhlix-rc1/log.svg</file>
+        <file alias="uhlix/settings.svg">assets/uhlix-rc1/settings.svg</file>
+        <file alias="uhlix/sessions.svg">assets/uhlix-rc1/sessions.svg</file>
+        <file alias="uhlix/directory.svg">assets/uhlix-rc1/directory.svg</file>
+        <file alias="uhlix/macros.svg">assets/uhlix-rc1/macros.svg</file>
+        <file alias="uhlix/folder.svg">assets/uhlix-rc1/folder.svg</file>
+        <file alias="uhlix/terminal.svg">assets/uhlix-rc1/terminal.svg</file>
+        <file alias="uhlix/rdp.svg">assets/uhlix-rc1/rdp.svg</file>
+        <file alias="uhlix/file.svg">assets/uhlix-rc1/file.svg</file>
+        <file alias="uhlix/up.svg">assets/uhlix-rc1/up.svg</file>
+        <file alias="uhlix/refresh.svg">assets/uhlix-rc1/refresh.svg</file>
+        <file alias="uhlix/app.svg">assets/uhlix-rc1/app.svg</file>
     </qresource>
 </RCC>

@@ -1,5 +1,7 @@
 #include "terminalwidget.h"
 #include "colors.h"
+#include "starship.h"
+#include <QPaintEvent>
 
 #include <QApplication>
 #include <QClipboard>
@@ -40,6 +42,11 @@ TerminalWidget::TerminalWidget(int cols, int rows,
     , m_screen(cols, rows, HISTORY_LINES)
     , m_cursorStyle(cursorStyle)
 {
+    m_shipTimer.setInterval(50);
+    connect(&m_shipTimer, &QTimer::timeout, this, [this] {
+        m_shipAngle += .05 * m_shipTimer.interval() / 1000.;
+        update(shipBounds());
+    });
     setFocusPolicy(Qt::StrongFocus);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
@@ -173,6 +180,9 @@ void TerminalWidget::mousePressEvent(QMouseEvent *event) {
         m_selecting    = true;
         m_selActive    = false;
         update();
+    } else if (event->button() == Qt::RightButton && m_copyOnSelect) {
+        // Selecting already copied, so right-click only has to paste.
+        paste();
     } else if (event->button() == Qt::RightButton) {
         QMenu menu(this);
         QAction *copyAct  = menu.addAction("Copy");
@@ -182,8 +192,7 @@ void TerminalWidget::mousePressEvent(QMouseEvent *event) {
         if (chosen == copyAct) {
             QApplication::clipboard()->setText(selectedText());
         } else if (chosen == pasteAct) {
-            QString text = QApplication::clipboard()->text();
-            if (!text.isEmpty()) emit dataToSend(text.toUtf8());
+            paste();
         }
     }
     QWidget::mousePressEvent(event);
@@ -271,6 +280,11 @@ QString TerminalWidget::selectedText() const {
     return text;
 }
 
+void TerminalWidget::paste() {
+    const QString text = QApplication::clipboard()->text();
+    if (!text.isEmpty()) emit dataToSend(text.toUtf8());
+}
+
 void TerminalWidget::clearSelection() {
     m_selActive = false;
     m_selecting = false;
@@ -284,12 +298,48 @@ bool TerminalWidget::focusNextPrevChild(bool /*next*/) {
     return false;
 }
 
-// -----------------------------------------------------------------------
-// Paint event — matches paintEvent in terminal_widget.py exactly
-// -----------------------------------------------------------------------
-void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
+void TerminalWidget::applyPreferences(const QJsonObject &settings) {
+    m_copyOnSelect = settings.value("copy_on_select").toBool();
+    m_uhlix = settings.value("theme").toString("uhlix") == "uhlix";
+    m_showShip = m_uhlix && settings.value("uhlix_show_ship").toBool(true);
+    m_shipBrightness = qBound(1, settings.value("uhlix_ship_brightness")
+                                    .toInt(defaultShipBrightness), 100);
+    m_rotateShip = m_showShip && settings.value("uhlix_rotate_ship").toBool(true);
+    updateShipTimer();
+    update();
+}
+
+void TerminalWidget::updateShipTimer() {
+    if (m_rotateShip && isVisible()) m_shipTimer.start();
+    else m_shipTimer.stop();
+}
+
+void TerminalWidget::showEvent(QShowEvent *event) {
+    QWidget::showEvent(event);
+    updateShipTimer();
+}
+
+void TerminalWidget::hideEvent(QHideEvent *event) {
+    m_shipTimer.stop();
+    QWidget::hideEvent(event);
+}
+
+QRect TerminalWidget::shipBounds() const {
+    const int usableWidth = width() - m_scrollbarWidth;
+    const int w = usableWidth * 9 / 10;
+    const int h = qMin(height(), w * 26 / 34);
+    return QRect((usableWidth-w)/2, (height()-h)/2, w, h);
+}
+
+void TerminalWidget::paintEvent(QPaintEvent *event) {
     QPainter painter(this);
-    painter.fillRect(rect(), QColor(DEFAULT_BG));
+    // Respect explicit terminal color schemes, including light backgrounds.
+    const bool useUhlixColors = m_uhlix && activeTerminalTheme == "Default";
+    const QString background = useUhlixColors ? QStringLiteral("#0b111b") : DEFAULT_BG;
+    const QString foreground = useUhlixColors ? QStringLiteral("#f3f6f9") : DEFAULT_FG;
+    painter.fillRect(rect(), QColor(background));
+    if (m_showShip && event->rect().intersects(shipBounds()))
+        drawStarship(painter, shipBounds(), m_shipAngle, QColor(background), m_shipBrightness);
     painter.setFont(m_font);
     int ascent = painter.fontMetrics().ascent();
 
@@ -299,9 +349,14 @@ void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
     // When scrolled back, compute the absolute start row in history+screen space
     int absStart = histTop - offset;  // first abs row to show
 
+    const QRect dirty = event->rect();
+    const int x0 = qMax(0, (dirty.left()-PADDING)/m_charWidth - 1);
+    const int x1 = qMin(m_screen.cols(), (dirty.right()-PADDING)/m_charWidth + 2);
     for (int y = 0; y < m_screen.rows(); ++y) {
+        const int top = PADDING + y*m_charHeight;
+        if (top + m_charHeight < dirty.top() || top > dirty.bottom()) continue;
         int absY = absStart + y;
-        for (int x = 0; x < m_screen.cols(); ++x) {
+        for (int x = x0; x < x1; ++x) {
             Cell cell;
             if (offset > 0) {
                 cell = m_screen.historyCell(x, absY);
@@ -313,9 +368,9 @@ void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
                 continue;
 
             QString fgColor = paletteColor(cell.fg);
-            if (fgColor.isEmpty()) fgColor = cell.fg.startsWith('#') ? cell.fg : DEFAULT_FG;
+            if (fgColor.isEmpty()) fgColor = cell.fg.startsWith('#') ? cell.fg : foreground;
             QString bgColor = paletteColor(cell.bg);
-            if (bgColor.isEmpty()) bgColor = cell.bg.startsWith('#') ? cell.bg : DEFAULT_BG;
+            if (bgColor.isEmpty()) bgColor = cell.bg.startsWith('#') ? cell.bg : background;
 
             bool selected = cellInSelection(x, y);
             if (selected) std::swap(fgColor, bgColor);
@@ -324,7 +379,7 @@ void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
             int px = PADDING + x * m_charWidth;
             int py = PADDING + y * m_charHeight;
 
-            if (selected || bgColor != DEFAULT_BG)
+            if (selected || cell.reverse || cell.bg != "default")
                 painter.fillRect(px, py, m_charWidth, m_charHeight, QColor(bgColor));
 
             if (cell.ch != ' ') {
@@ -344,10 +399,10 @@ void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
         int cy = PADDING + m_screen.cursorY() * m_charHeight;
 
         if (m_cursorStyle == "block") {
-            painter.fillRect(cx, cy, m_charWidth, m_charHeight, QColor(DEFAULT_FG));
+            painter.fillRect(cx, cy, m_charWidth, m_charHeight, QColor(foreground));
             Cell cursorCell = m_screen.cellAt(m_screen.cursorX(), m_screen.cursorY());
             if (cursorCell.ch != ' ') {
-                painter.setPen(QColor(DEFAULT_BG));
+                painter.setPen(QColor(background));
                 painter.drawText(cx, cy + ascent, QString(cursorCell.ch));
             }
         } else {
@@ -355,7 +410,7 @@ void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
             painter.fillRect(
                 cx, cy + m_charHeight - underlineH,
                 m_charWidth, underlineH,
-                QColor(DEFAULT_FG)
+                QColor(foreground)
             );
         }
     }
@@ -387,11 +442,11 @@ void TerminalWidget::keyPressEvent(QKeyEvent *event) {
         return;
     }
 
-    // Paste: Shift+Insert or Ctrl+Shift+V
+    // Paste: Shift+Insert, Ctrl+Shift+V, and Ctrl+V in "Press Ctrl+C" mode
     if ((key == Qt::Key_Insert && (mods & Qt::ShiftModifier)) ||
-        (key == Qt::Key_V && (mods & Qt::ControlModifier) && (mods & Qt::ShiftModifier))) {
-        QString text = QApplication::clipboard()->text();
-        if (!text.isEmpty()) emit dataToSend(text.toUtf8());
+        (key == Qt::Key_V && (mods & Qt::ControlModifier) && (mods & Qt::ShiftModifier)) ||
+        (!m_copyOnSelect && key == Qt::Key_V && mods == Qt::ControlModifier)) {
+        paste();
         event->accept();
         return;
     }

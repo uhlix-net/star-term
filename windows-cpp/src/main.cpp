@@ -52,12 +52,13 @@ int main(int argc, char *argv[]) {
 
     QApplication app(argc, argv);
     app.setApplicationName("Star Term");
-    app.setApplicationVersion("0.8.0");
+    app.setApplicationVersion(QStringLiteral(STAR_TERM_VERSION));
     app.setOrganizationName("uhlix.net");
 
     // Apply stylesheet (must happen after QApplication, before any pixmaps)
     QJsonObject settings = loadSettings();
-    app.setStyleSheet(getStylesheet(settings.value("theme").toString("dark")));
+    const QString appearance = settings.value("theme").toString("uhlix");
+    app.setStyleSheet(getStylesheet(appearance));
     app.setWindowIcon(Icons::appIcon());
 
     // Sizing lives in MainWindow so a restored geometry is not overridden here.

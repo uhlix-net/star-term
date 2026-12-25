@@ -61,9 +61,17 @@
 #include <QTimer>
 #include <QUrl>
 
-static const QString APP_VERSION = "0.8.0";
+static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.0
+static const QString UPDATE_HISTORY = R"(Version 0.8.1rc1
+
+- New Uhlix appearance with filled icons and a rotating ship. Adjust brightness, pause or hide it in Preferences > General.
+- Choose Ctrl+C or automatic copy on selection in Preferences > Terminal.
+- With Ctrl+C selected, Ctrl+V pastes. With automatic copy, right-click pastes.
+- Star Term is now Apache 2.0 licensed. No activation or trial is required.
+- The Windows installer includes the Visual C++ runtime.
+
+Version 0.8.0
 
 - File > Connect now opens the same dialog as New Session in the Sessions pane, instead of a second, slightly different one. It gains a "Save to Sessions" tick box, off by default, so a connection can be kept for later without retyping it
 - Opening a saved session no longer stops to ask for the SSH key passphrase. The passphrase now lives on the session profile (Edit > SSH Options), hidden as you type with a Show/Hide button, and is stored encrypted for your Windows account rather than in plain text
@@ -696,7 +704,7 @@ void MainWindow::openWslDialog() {
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
-    pane->terminal->setCopyOnSelect(settings.value("copy_on_select").toBool());
+    pane->terminal->applyPreferences(settings);
     addPane(pane);
 
     connect(pane, &SessionPane::reconnectRequested, this, [this, pane]() {
@@ -804,7 +812,7 @@ void MainWindow::connectSession(const QJsonObject &params, const QString &name) 
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
-    pane->terminal->setCopyOnSelect(settings.value("copy_on_select").toBool());
+    pane->terminal->applyPreferences(settings);
     addPane(pane);
 
     connect(pane, &SessionPane::reconnectRequested, this, [this, pane]() {
@@ -1030,9 +1038,17 @@ void MainWindow::openPreferencesDialog() {
         settings.value("font_family").toString("Courier New"),
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline"),
-        settings.value("theme").toString("dark"),
+        settings.value("theme").toString("uhlix"),
         prevColorTheme
     );
+
+    connect(&dlg, &PreferencesDialog::shipPreviewRequested, this, [this, &dlg, settings] {
+        QJsonObject preview = dlg.getGeneralSettings();
+        const auto style = getStylesheet(preview.value("theme").toString());
+        if (qApp->styleSheet() != style) qApp->setStyleSheet(style);
+        preview["copy_on_select"] = settings.value("copy_on_select");
+        for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(preview);
+    });
 
     // Live color theme preview while dialog is open
     connect(&dlg, &PreferencesDialog::colorThemePreviewRequested,
@@ -1045,7 +1061,6 @@ void MainWindow::openPreferencesDialog() {
         QJsonObject newTermSettings = dlg.getTerminalSettings();
         setColorTheme(newTermSettings["color_theme"].toString("Default"));
         for (SessionPane *pane : m_panes) {
-            pane->terminal->setCopyOnSelect(newTermSettings["copy_on_select"].toBool());
             pane->applySettings(
                 newTermSettings["font_family"].toString(),
                 newTermSettings["font_size"].toInt(),
@@ -1061,13 +1076,13 @@ void MainWindow::openPreferencesDialog() {
         for (auto it = newGenSettings.begin(); it != newGenSettings.end(); ++it)
             settings[it.key()] = it.value();
         saveSettings(settings);
-        clearStylesheetCache();
-        qApp->setStyleSheet(
-            getStylesheet(settings.value("theme").toString("dark")));
+        for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
+        qApp->setStyleSheet(getStylesheet(settings.value("theme").toString("uhlix")));
     } else {
-        // Cancelled — revert live color theme preview
+        // Restore the window and terminal previews without writing preferences.
+        qApp->setStyleSheet(getStylesheet(settings.value("theme").toString("uhlix")));
         setColorTheme(prevColorTheme);
-        for (SessionPane *pane : m_panes) pane->terminal->update();
+        for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
     }
 }
 

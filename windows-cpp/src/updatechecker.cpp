@@ -8,6 +8,7 @@
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QUrl>
+#include <QVersionNumber>
 
 static const char *RELEASES_URL =
     "https://api.github.com/repos/uhlix-net/star-term/releases/latest";
@@ -68,15 +69,17 @@ void UpdateChecker::onReply(QNetworkReply *reply) {
 
 // Returns >0 if a is newer than b, 0 if equal, <0 if older.
 int UpdateChecker::cmpVersion(const QString &a, const QString &b) {
-    auto strip = [](const QString &v) {
-        return QString(v).remove(QRegularExpression("^[vV]")).split('.');
-    };
-    QStringList pa = strip(a), pb = strip(b);
-    int n = qMax(pa.size(), pb.size());
-    for (int i = 0; i < n; ++i) {
-        int va = (i < pa.size()) ? pa[i].toInt() : 0;
-        int vb = (i < pb.size()) ? pb[i].toInt() : 0;
-        if (va != vb) return va - vb;
-    }
-    return 0;
+    static const QRegularExpression version(
+        R"(^[vV]?([0-9]+(?:[.][0-9]+)*)(?:-?rc([0-9]+))?$)",
+        QRegularExpression::CaseInsensitiveOption);
+    const auto left = version.match(a), right = version.match(b);
+    if (!left.hasMatch() || !right.hasMatch()) return 0;
+    const int base = QVersionNumber::compare(
+        QVersionNumber::fromString(left.captured(1)).normalized(),
+        QVersionNumber::fromString(right.captured(1)).normalized());
+    if (base) return base;
+    // A final release supersedes all its release candidates.
+    if (left.captured(2).isEmpty() != right.captured(2).isEmpty())
+        return left.captured(2).isEmpty() ? 1 : -1;
+    return left.captured(2).toInt() - right.captured(2).toInt();
 }
