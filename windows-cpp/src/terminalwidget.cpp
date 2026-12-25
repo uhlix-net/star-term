@@ -180,6 +180,9 @@ void TerminalWidget::mousePressEvent(QMouseEvent *event) {
         m_selecting    = true;
         m_selActive    = false;
         update();
+    } else if (event->button() == Qt::RightButton && m_copyOnSelect) {
+        // Selecting already copied, so right-click only has to paste.
+        paste();
     } else if (event->button() == Qt::RightButton) {
         QMenu menu(this);
         QAction *copyAct  = menu.addAction("Copy");
@@ -189,8 +192,7 @@ void TerminalWidget::mousePressEvent(QMouseEvent *event) {
         if (chosen == copyAct) {
             QApplication::clipboard()->setText(selectedText());
         } else if (chosen == pasteAct) {
-            QString text = QApplication::clipboard()->text();
-            if (!text.isEmpty()) emit dataToSend(text.toUtf8());
+            paste();
         }
     }
     QWidget::mousePressEvent(event);
@@ -276,6 +278,11 @@ QString TerminalWidget::selectedText() const {
         else        text += line;
     }
     return text;
+}
+
+void TerminalWidget::paste() {
+    const QString text = QApplication::clipboard()->text();
+    if (!text.isEmpty()) emit dataToSend(text.toUtf8());
 }
 
 void TerminalWidget::clearSelection() {
@@ -435,11 +442,11 @@ void TerminalWidget::keyPressEvent(QKeyEvent *event) {
         return;
     }
 
-    // Paste: Shift+Insert or Ctrl+Shift+V
+    // Paste: Shift+Insert, Ctrl+Shift+V, and Ctrl+V in "Press Ctrl+C" mode
     if ((key == Qt::Key_Insert && (mods & Qt::ShiftModifier)) ||
-        (key == Qt::Key_V && (mods & Qt::ControlModifier) && (mods & Qt::ShiftModifier))) {
-        QString text = QApplication::clipboard()->text();
-        if (!text.isEmpty()) emit dataToSend(text.toUtf8());
+        (key == Qt::Key_V && (mods & Qt::ControlModifier) && (mods & Qt::ShiftModifier)) ||
+        (!m_copyOnSelect && key == Qt::Key_V && mods == Qt::ControlModifier)) {
+        paste();
         event->accept();
         return;
     }

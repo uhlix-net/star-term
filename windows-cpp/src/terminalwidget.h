@@ -57,6 +57,7 @@ private:
     bool           cellInSelection(int col, int row) const;
     QString        selectedText() const;
     void           clearSelection();
+    void           paste();
 
     void updateShipTimer();
     QRect shipBounds() const;

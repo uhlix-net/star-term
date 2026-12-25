@@ -188,9 +188,12 @@ scheme under **Terminal** still controls ANSI colors.
 ## Copying terminal text
 
 In **Settings → Preferences → Terminal → Copy selection**, choose **Press Ctrl+C**
-(default) or **Automatically on selection**. Automatic mode copies on mouse
-release and keeps Ctrl+C available for interrupts. With no selection, Ctrl+C
-always goes to the terminal. Right-click Copy remains available.
+(default) or **Automatically on selection**.
+
+- **Press Ctrl+C:** select, press Ctrl+C to copy and Ctrl+V to paste. With no
+  selection, Ctrl+C goes to the terminal. Right-click shows Copy and Paste.
+- **Automatically on selection:** selecting with the left button copies on
+  release, and right-click pastes. Ctrl+C and Ctrl+V go to the terminal.
 
 ## License
 

@@ -67,6 +67,7 @@ static const QString UPDATE_HISTORY = R"(Version 0.8.1rc1
 
 - New Uhlix appearance with filled icons and a rotating ship. Adjust brightness, pause or hide it in Preferences > General.
 - Choose Ctrl+C or automatic copy on selection in Preferences > Terminal.
+- With Ctrl+C selected, Ctrl+V pastes. With automatic copy, right-click pastes.
 - Star Term is now Apache 2.0 licensed. No activation or trial is required.
 - The Windows installer includes the Visual C++ runtime.
 

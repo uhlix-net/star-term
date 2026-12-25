@@ -131,6 +131,11 @@ private slots:
         ctrlC();
         QCOMPARE(sent, QByteArray(1, 3));
 
+        sent.clear();
+        QTest::keyClick(&terminal, Qt::Key_V, Qt::ControlModifier);
+        QCOMPARE(sent, QByteArray("hello"));
+        sent = QByteArray(1, 3);
+
         terminal.applyPreferences({{"copy_on_select", true}});
         clipboard->setText("unchanged");
         QTest::mouseClick(&terminal, Qt::LeftButton, {}, first);
@@ -139,6 +144,13 @@ private slots:
         QCOMPARE(clipboard->text(), QString("hello"));
         ctrlC();
         QCOMPARE(sent, QByteArray(2, 3));
+
+        sent.clear();
+        QTest::mouseClick(&terminal, Qt::RightButton, {}, first);
+        QCOMPARE(sent, QByteArray("hello"));
+        sent.clear();
+        QTest::keyClick(&terminal, Qt::Key_V, Qt::ControlModifier);
+        QCOMPARE(sent, QByteArray(1, 0x16));
     }
 };
 
