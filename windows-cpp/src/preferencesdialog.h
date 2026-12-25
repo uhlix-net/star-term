@@ -36,6 +36,7 @@ private slots:
 
 private:
     QWidget *buildGeneralTab();
+    QWidget *buildShipTab();
     QWidget *buildTerminalTab(const QString &fontFamily, int fontSize,
                               const QString &cursorStyle, const QString &colorTheme);
     QWidget *buildSSHTab();
@@ -49,6 +50,5 @@ private:
     QComboBox     *m_sizeCombo        = nullptr;
     QComboBox     *m_copyCombo        = nullptr;
     QComboBox     *m_cursorCombo      = nullptr;
-    QComboBox     *m_colorThemeCombo  = nullptr;
     QLineEdit     *m_keyPathEdit      = nullptr;
 };

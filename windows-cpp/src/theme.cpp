@@ -202,6 +202,28 @@ QPushButton:disabled {
     color: %6;
     background-color: %14;
 }
+QCheckBox:disabled, QLabel:disabled {
+    color: %6;
+}
+QCheckBox::indicator:disabled {
+    background-color: %14;
+    border: 1px solid %4;
+}
+QCheckBox::indicator:checked:disabled {
+    background-color: %6;
+}
+QSlider::groove:horizontal:disabled {
+    background: %4;
+    height: 4px;
+}
+QSlider::sub-page:horizontal:disabled {
+    background: %4;
+}
+QSlider::handle:horizontal:disabled {
+    background: %6;
+    width: 10px;
+    margin: -5px 0;
+}
 QPushButton:checked {
     background-color: %7;
     border-color: %8;

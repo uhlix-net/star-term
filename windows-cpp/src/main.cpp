@@ -1,5 +1,6 @@
 #include <QApplication>
 
+#include "colors.h"
 #include "config.h"
 #include "debug.h"
 #include "icons.h"
@@ -57,7 +58,16 @@ int main(int argc, char *argv[]) {
 
     // Apply stylesheet (must happen after QApplication, before any pixmaps)
     QJsonObject settings = loadSettings();
-    const QString appearance = settings.value("theme").toString("uhlix");
+    // Keep the saved appearance and terminal palette on the same theme.
+    const QString theme = effectiveTheme(settings.value("theme").toString("uhlix"),
+                                         settings.value("color_theme").toString());
+    const QString appearance = appearanceFor(theme);
+    if (settings.value("color_theme").toString() != theme ||
+        settings.value("theme").toString() != appearance) {
+        settings["color_theme"] = theme;
+        settings["theme"] = appearance;
+        saveSettings(settings);
+    }
     app.setStyleSheet(getStylesheet(appearance));
     app.setWindowIcon(Icons::appIcon());
 

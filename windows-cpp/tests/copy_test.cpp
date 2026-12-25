@@ -3,6 +3,11 @@
 
 #include "preferencesdialog.h"
 #include "icons.h"
+#include "colors.h"
+#include "theme.h"
+
+#include <QCheckBox>
+#include <QLabel>
 
 #include <QComboBox>
 #include <QTabWidget>
@@ -28,22 +33,35 @@ private slots:
     }
 
     void appearanceSelection() {
+        const QString shots = qEnvironmentVariable("SHOTS", profile.path());
+        qApp->setStyleSheet(getStylesheet("dark"));
         PreferencesDialog dialog(nullptr, "Courier New", 10, "underline", "light");
         dialog.show();
         auto *tabs = dialog.findChild<QTabWidget *>();
-        auto *appearance = dialog.findChild<QComboBox *>("applicationTheme");
-        auto *palette = dialog.findChild<QComboBox *>("terminalColors");
-        QVERIFY(tabs && appearance && palette);
-        QCOMPARE(appearance->currentText(), QString("Light"));
-        for (int i = 0; i < tabs->count(); ++i) {
-            tabs->setCurrentIndex(i);
-            QVERIFY(appearance->isVisible());
-        }
-        palette->setCurrentText("Nord");
-        QCOMPARE(appearance->currentText(), QString("Light"));
-        palette->setCurrentText("Uhlix");
+        auto *theme = dialog.findChild<QComboBox *>("theme");
+        auto *notice = dialog.findChild<QLabel *>("shipNotice");
+        QVERIFY(tabs && theme && notice);
+        QCOMPARE(tabs->tabText(2), QString("Ship"));
+        QCOMPARE(theme->currentText(), QString("Light"));
+        auto *ship = tabs->widget(2)->findChild<QCheckBox *>();
+        tabs->setCurrentIndex(2);
+        QVERIFY(notice->isVisible() && !ship->isEnabled());
+        dialog.grab().save(shots + "/ship-disabled.png");
+        theme->setCurrentText("Nord");
+        QCOMPARE(dialog.getGeneralSettings()["theme"].toString(), QString("dark"));
+        QCOMPARE(dialog.getTerminalSettings()["color_theme"].toString(), QString("Nord"));
+        theme->setCurrentText("Uhlix");
+        QVERIFY(!notice->isVisible() && ship->isEnabled());
+        dialog.grab().save(shots + "/ship-enabled.png");
+        tabs->setCurrentIndex(1);
+        dialog.grab().save(shots + "/terminal.png");
         QCOMPARE(dialog.getGeneralSettings()["theme"].toString(), QString("uhlix"));
         QCOMPARE(dialog.getTerminalSettings()["color_theme"].toString(), QString("Uhlix"));
+        QCOMPARE(effectiveTheme("light", "Default"), QString("Light"));
+        QCOMPARE(effectiveTheme("dark", "Default"), QString("Dark"));
+        QCOMPARE(effectiveTheme("dark", "Uhlix"), QString("Dark"));
+        QCOMPARE(effectiveTheme("uhlix", "Default"), QString("Uhlix"));
+        QCOMPARE(effectiveTheme("light", "Dracula"), QString("Dracula"));
         auto expected = QIcon(":/uhlix/terminal.svg").pixmap(24);
         QVERIFY(!expected.isNull());
         QCOMPARE(Icons::sshIcon().pixmap(24).toImage(), expected.toImage());
