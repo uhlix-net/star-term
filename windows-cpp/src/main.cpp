@@ -55,6 +55,8 @@ int main(int argc, char *argv[]) {
     app.setApplicationName("Star Term");
     app.setApplicationVersion(QStringLiteral(STAR_TERM_VERSION));
     app.setOrganizationName("uhlix.net");
+    // Lets Wayland and X11 desktops match the window to star-term.desktop.
+    app.setDesktopFileName("star-term");
 
     // Apply stylesheet (must happen after QApplication, before any pixmaps)
     QJsonObject settings = loadSettings();

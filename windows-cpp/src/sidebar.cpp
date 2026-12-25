@@ -1,4 +1,5 @@
 #include "sidebar.h"
+#include "secretstore.h"
 #include "config.h"
 #include "icons.h"
 #include "sessiondialog.h"
@@ -225,13 +226,24 @@ void SessionSidebar::onAdd(const QString &folder) {
     }
 }
 
+// Drop a stored passphrase once no remaining session refers to it.
+static void forgetUnusedSecret(const QJsonValue &session, const QJsonArray &remaining) {
+    const QString ref = session.toObject().value("key_passphrase_enc").toString();
+    if (ref.isEmpty()) return;
+    for (const auto &other : remaining)
+        if (other.toObject().value("key_passphrase_enc").toString() == ref) return;
+    SecretStore::forget(ref);
+}
+
 void SessionSidebar::onEdit() {
     int idx = currentIndex();
     if (idx < 0) return;
     SessionEditDialog dlg(this, m_sessions[idx].toObject(), allFolderNames());
     if (dlg.exec()) {
+        const QJsonValue before = m_sessions[idx];
         m_sessions[idx] = dlg.getSession();
         saveSessions(m_sessions);
+        forgetUnusedSecret(before, m_sessions);
         populate();
     }
 }
@@ -242,8 +254,9 @@ void SessionSidebar::onRemove() {
 
     QVariant sessionData = item->data(0, Qt::UserRole);
     if (!sessionData.isNull()) {
-        m_sessions.removeAt(sessionData.toInt());
+        const QJsonValue removed = m_sessions.takeAt(sessionData.toInt());
         saveSessions(m_sessions);
+        forgetUnusedSecret(removed, m_sessions);
         populate();
         return;
     }
@@ -348,11 +361,14 @@ void SessionSidebar::onRemoveFolder(const QString &folderName) {
     if (answer != QMessageBox::Yes) return;
 
     if (count > 0) {
+        QJsonArray removed;
         for (int i = m_sessions.size() - 1; i >= 0; --i) {
             if (m_sessions[i].toObject().value("folder").toString() == folderName)
-                m_sessions.removeAt(i);
+                removed.append(m_sessions.takeAt(i));
         }
         saveSessions(m_sessions);
+        for (const auto &session : removed)
+            forgetUnusedSecret(session, m_sessions);
     }
 
     for (int i = 0; i < m_folders.size(); ++i)

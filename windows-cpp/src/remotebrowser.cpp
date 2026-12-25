@@ -1,7 +1,9 @@
 #include "remotebrowser.h"
 #include "sessionpane.h"
 #include "sshsession.h"
+#ifdef Q_OS_WIN
 #include "wslsession.h"
+#endif
 #include "icons.h"
 
 #include <QDir>
@@ -551,7 +553,8 @@ void RemoteFileList::startDrag(Qt::DropActions /*supportedActions*/) {
     // WSL: the files are already reachable as Windows paths, so Explorer can
     // copy them straight from the distribution with nothing staged first.
     if (!fsRoot.isEmpty()) {
-        const QString base = (remotePath == "/") ? fsRoot : fsRoot + remotePath;
+        const QString base = fsRoot == "/" ? remotePath
+                             : (remotePath == "/") ? fsRoot : fsRoot + remotePath;
         QList<QUrl> urls;
         for (QListWidgetItem *item : selectedItems()) {
             QVariantList data = item->data(Qt::UserRole).toList();
@@ -750,6 +753,7 @@ void RemoteFileBrowser::setPane(SessionPane *pane) {
                 this, &RemoteFileBrowser::onCwdChanged);
     }
 
+#ifdef Q_OS_WIN
     // A WSL distribution has no SFTP server, but Windows exposes its filesystem
     // as a share, so the same panel drives ordinary file APIs instead.
     if (pane->connectionParams.value("type").toString() == "wsl") {
@@ -768,6 +772,19 @@ void RemoteFileBrowser::setPane(SessionPane *pane) {
             resolveHome();
         return;
     }
+#else
+    // A local shell browses this machine's filesystem through the same panel.
+    if (pane->connectionParams.value("type").toString() == "local") {
+        m_fsRoot = QStringLiteral("/");
+        m_listWidget->fsRoot = m_fsRoot;
+        setEnabled(true);
+        if (pane->cwdTracker && !pane->cwdTracker->cwd().isEmpty())
+            setPath(pane->cwdTracker->cwd());
+        else
+            resolveHome();
+        return;
+    }
+#endif
 
     if (SSHSession *ssh = qobject_cast<SSHSession*>(pane->session)) {
         // rawSftp() is safe here: it was set in the SSH thread before the
@@ -799,6 +816,7 @@ QString RemoteFileBrowser::fsPathFor(const QString &posixPath) const {
     QString p = posixPath;
     if (!p.startsWith('/')) p.prepend('/');
     // The share root is itself the POSIX root, so "/" must not add a separator.
+    if (m_fsRoot == "/") return p;
     return (p == "/") ? m_fsRoot : m_fsRoot + p;
 }
 
@@ -820,7 +838,11 @@ void RemoteFileBrowser::listFilesystem(const QString &path) {
 
 void RemoteFileBrowser::resolveHome() {
     if (fsMode()) {
+#ifdef Q_OS_WIN
         const QString home = wslHomeDirectory(m_distro);
+#else
+        const QString home = QDir::homePath();
+#endif
         onHomeResolved(home.isEmpty() ? QStringLiteral("/") : home);
         return;
     }
@@ -1083,6 +1105,10 @@ void RemoteFileBrowser::onUploadRequested(const QStringList &localPaths) {
         for (const QString &lp : localPaths) {
             const QString name = QFileInfo(lp).fileName();
             const QString dest = fsPathFor(m_currentPath) + "/" + name;
+            // Copying a file onto itself would delete it below.
+            if (QFileInfo(dest).exists() &&
+                QFileInfo(lp).canonicalFilePath() == QFileInfo(dest).canonicalFilePath())
+                continue;
             // QFile::copy refuses to overwrite, so clear the way first.
             if (QFile::exists(dest)) QFile::remove(dest);
             if (!QFile::copy(lp, dest))
@@ -1117,8 +1143,10 @@ void RemoteFileBrowser::pumpDownloads() {
         if (fsMode()) {
             // WSL share: an ordinary copy, synchronous, so it finishes here.
             const QString src = fsPathFor(m_currentPath) + "/" + d.name;
-            if (QFile::exists(d.localPath)) QFile::remove(d.localPath);
-            if (QFile::copy(src, d.localPath)) {
+            const bool sameFile = QFileInfo::exists(d.localPath) &&
+                QFileInfo(src).canonicalFilePath() == QFileInfo(d.localPath).canonicalFilePath();
+            if (!sameFile && QFile::exists(d.localPath)) QFile::remove(d.localPath);
+            if (sameFile || QFile::copy(src, d.localPath)) {
                 setRowState(d.row, 100, "Done", false);
             } else {
                 setRowState(d.row, -1, "Failed", false);

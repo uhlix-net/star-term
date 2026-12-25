@@ -10,6 +10,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QStringList>
 #include <QVBoxLayout>
@@ -80,8 +81,8 @@ public:
         // Passphrase for the key, stored with the session so connecting does not
         // stop to ask. Hidden by default; the toggle reveals it for checking a
         // typo. Held encrypted at rest — see SecretStore.
-        m_keyPassEdit = new QLineEdit(
-            SecretStore::unprotect(session.value("key_passphrase_enc").toString()));
+        m_storedPassRef = session.value("key_passphrase_enc").toString();
+        m_keyPassEdit = new QLineEdit(SecretStore::unprotect(m_storedPassRef));
         m_keyPassEdit->setEchoMode(QLineEdit::Password);
         m_keyPassEdit->setPlaceholderText("(key has no passphrase)");
         m_keyPassEdit->setMinimumWidth(160);
@@ -142,6 +143,9 @@ public:
     // in EditSaved mode, where the caller saves unconditionally.
     bool saveRequested() const { return m_saveCheck && m_saveCheck->isChecked(); }
 
+    // What was typed, for connecting now. Never written to disk.
+    QString keyPassphrase() const { return m_keyPassEdit->text(); }
+
     QJsonObject getSession() const {
         QString typeStr = m_typeCombo->currentText().toLower(); // "ssh" or "rdp"
         int defaultPort = (typeStr == "rdp") ? 3389 : 22;
@@ -164,7 +168,19 @@ public:
         s["use_key"]  = m_useKeyCheck->isChecked();
         s["key_path"] = m_keyPathEdit->text().trimmed();
         // Never written in clear text. An empty passphrase stores nothing.
-        s["key_passphrase_enc"] = SecretStore::protect(m_keyPassEdit->text());
+        const QString pass = m_keyPassEdit->text();
+        // An untouched field also covers a locked keyring, where the stored
+        // passphrase could not be read and the field shows blank.
+        const bool unchanged = !m_keyPassEdit->isModified();
+        // A one-off connection must not leave a passphrase behind.
+        const bool persist = m_mode != ConnectNow || saveRequested();
+        const QString enc = unchanged ? m_storedPassRef
+                          : persist  ? SecretStore::protect(pass) : QString();
+        if (persist && !unchanged && !pass.isEmpty() && enc.isEmpty())
+            QMessageBox::warning(const_cast<SessionEditDialog *>(this),
+                "Passphrase Not Saved",
+                "The key passphrase could not be stored securely, so it was not saved.");
+        s["key_passphrase_enc"] = enc;
         return s;
     }
 
@@ -184,6 +200,7 @@ private:
     QCheckBox  *m_saveCheck = nullptr;
     QLineEdit  *m_nameEdit, *m_hostEdit, *m_portEdit, *m_usernameEdit, *m_keyPathEdit;
     QLineEdit  *m_keyPassEdit;
+    QString     m_storedPassRef;   // value already saved for this session
     QComboBox  *m_folderEdit, *m_typeCombo;
     QCheckBox  *m_useKeyCheck;
     QGroupBox  *m_sshGroup;

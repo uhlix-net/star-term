@@ -1,0 +1,57 @@
+Name:           star-term
+Version:        %{st_version}
+Release:        %{st_release}%{?dist}
+Summary:        SSH terminal with remote file browser, macros and RDP
+License:        Apache-2.0
+URL:            https://github.com/uhlix-net/star-term
+Source0:        %{name}-%{version}.tar.gz
+
+BuildRequires:  cmake >= 3.20
+BuildRequires:  gcc-c++
+BuildRequires:  desktop-file-utils
+BuildRequires:  pkgconfig(libssh2)
+BuildRequires:  pkgconfig(libsecret-1)
+BuildRequires:  openssl-devel
+BuildRequires:  qt6-qtbase-devel >= 6.5
+
+# 1.11.1-9 carries the fixes for CVE-2026-55199, -55200 and -15661.
+Requires:       libssh2%{?_isa} >= 1.11.1-9
+# Loaded as a plugin, so RPM cannot detect it: without it the icons are blank.
+Requires:       qt6-qtsvg%{?_isa}
+Requires:       dejavu-sans-mono-fonts
+Requires:       hicolor-icon-theme
+# RDP sessions run in xfreerdp.
+Recommends:     freerdp
+Recommends:     gnome-keyring
+
+%description
+Star Term is an SSH terminal written in C++ and Qt 6, with saved sessions,
+a remote file browser, macros, a local shell, and Remote Desktop through
+FreeRDP.
+
+%prep
+%autosetup
+
+%build
+%cmake -S windows-cpp
+%cmake_build
+
+%install
+%cmake_install
+mv %{buildroot}%{_bindir}/star_term %{buildroot}%{_bindir}/star-term
+install -Dpm0644 linux/star-term.desktop %{buildroot}%{_datadir}/applications/star-term.desktop
+install -Dpm0644 windows-cpp/assets/star-term-icon-512.png \
+    %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/star-term.png
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/star-term.desktop
+
+%files
+%license LICENSE
+%{_bindir}/star-term
+%{_datadir}/applications/star-term.desktop
+%{_datadir}/icons/hicolor/512x512/apps/star-term.png
+
+%changelog
+* Fri Dec 25 2026 Hank Uhl - 0.8.1-0.1
+- First Linux package, for EL 9 and EL 10

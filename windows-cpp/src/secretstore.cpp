@@ -22,6 +22,8 @@ void wipe(QByteArray &buf) {
 
 } // namespace
 
+void SecretStore::forget(const QString &) {}
+
 bool SecretStore::available() {
 #ifdef Q_OS_WIN
     return true;

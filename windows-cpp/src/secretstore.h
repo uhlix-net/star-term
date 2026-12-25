@@ -22,6 +22,10 @@ QString protect(const QString &plain);
 // another Windows account.
 QString unprotect(const QString &stored);
 
+// Delete whatever protect() created outside the profile. No-op with DPAPI,
+// where the blob itself is the only copy.
+void forget(const QString &stored);
+
 // False on platforms with no DPAPI, where nothing is ever written.
 bool available();
 

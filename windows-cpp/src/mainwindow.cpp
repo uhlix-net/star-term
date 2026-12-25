@@ -12,11 +12,19 @@
 #include "sshsession.h"
 #include "statusbar.h"
 #include "terminalsession.h"
+#ifdef Q_OS_WIN
 #include "wsldialog.h"
 #include "wslsession.h"
+#else
+#include "localsession.h"
+#endif
 #include "terminalwidget.h"
 #include "theme.h"
+#ifdef Q_OS_WIN
 #include "rdppane.h"
+#else
+#include "rdppane_linux.h"
+#endif
 #include "updatechecker.h"
 
 #include <QAction>
@@ -257,7 +265,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_connectAction->setIcon(Icons::connectIcon());
     connect(m_connectAction, &QAction::triggered, this, &MainWindow::openConnectionDialog);
 
+#ifdef Q_OS_WIN
     m_wslConnectAction = new QAction("Connect to WSL...", this);
+#else
+    m_wslConnectAction = new QAction("New Local Shell", this);
+#endif
     connect(m_wslConnectAction, &QAction::triggered, this, &MainWindow::openWslDialog);
 
     m_closeSessionAction = new QAction("Close Session", this);
@@ -666,6 +678,7 @@ void MainWindow::onTabChanged(int index) {
 // Session connection
 // -----------------------------------------------------------------------
 void MainWindow::openWslDialog() {
+#ifdef Q_OS_WIN
     WslConnectDialog dlg(this);
     if (!dlg.hasDistributions()) {
         QMessageBox::information(this, "No WSL Distributions",
@@ -698,11 +711,17 @@ void MainWindow::openWslDialog() {
     QJsonObject params;
     params["type"]   = "wsl";
     params["distro"] = distro;
+    const QString title = QString("WSL: %1").arg(distro);
+#else
+    QJsonObject params;
+    params["type"] = "local";
+    const QString title = QStringLiteral("Local Shell");
+#endif
 
     QJsonObject settings = loadSettings();
     SessionPane *pane = new SessionPane(
-        QString("WSL: %1").arg(distro),
-        settings.value("font_family").toString("Courier New"),
+        title,
+        settings.value("font_family").toString(DEFAULT_TERMINAL_FONT),
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
@@ -730,6 +749,9 @@ void MainWindow::openConnectionDialog() {
         saveSessions(sessions);
         m_sidebar->reload();
     }
+
+    // Handed over in memory: it may not have been stored.
+    session["key_passphrase"] = dlg.keyPassphrase();
 
     // One path for both: handles RDP, prompts for a password when the session
     // does not use a key, and takes the key passphrase from the profile.
@@ -782,8 +804,9 @@ void MainWindow::connectSavedSession(const QJsonObject &session) {
         // No prompt here. The passphrase is whatever the session profile stores
         // (empty for an unprotected key), so opening a saved session never stops
         // to ask. Edit it under Session > Edit > SSH Options.
-        keyPassphrase = SecretStore::unprotect(
-            session.value("key_passphrase_enc").toString());
+        keyPassphrase = session.contains("key_passphrase")
+            ? session.value("key_passphrase").toString()
+            : SecretStore::unprotect(session.value("key_passphrase_enc").toString());
     } else {
         bool ok = false;
         password = QInputDialog::getText(
@@ -810,7 +833,7 @@ void MainWindow::connectSession(const QJsonObject &params, const QString &name) 
     SessionPane *pane = new SessionPane(
         name.isEmpty() ? QString("%1@%2").arg(
             params["username"].toString(), params["host"].toString()) : name,
-        settings.value("font_family").toString("Courier New"),
+        settings.value("font_family").toString(DEFAULT_TERMINAL_FONT),
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
@@ -862,6 +885,7 @@ void MainWindow::startSession(SessionPane *pane, const QJsonObject &params) {
     pane->connectionParams = params;
     pane->setReconnectVisible(false);
 
+#ifdef Q_OS_WIN
     // Local WSL shell in a pseudo-console rather than an SSH channel.
     if (params.value("type").toString("ssh") == "wsl") {
         WslSession *wsl = new WslSession(
@@ -873,6 +897,17 @@ void MainWindow::startSession(SessionPane *pane, const QJsonObject &params) {
         wsl->start();
         return;
     }
+#else
+    if (params.value("type").toString("ssh") == "local") {
+        LocalSession *local = new LocalSession(
+            pane->terminal->screen().cols(),
+            pane->terminal->screen().rows()
+        );
+        wireSession(pane, local);
+        local->start();
+        return;
+    }
+#endif
 
     SSHSession *session = new SSHSession(
         params["host"].toString(),
@@ -1037,7 +1072,7 @@ void MainWindow::openPreferencesDialog() {
 
     PreferencesDialog dlg(
         this,
-        settings.value("font_family").toString("Courier New"),
+        settings.value("font_family").toString(DEFAULT_TERMINAL_FONT),
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline"),
         settings.value("theme").toString("uhlix"),
@@ -1253,7 +1288,11 @@ void MainWindow::checkForUpdates() {
         if (!hasUpdate) return;
         int ret = QMessageBox::question(
             this, "Update Available",
+#ifdef Q_OS_WIN
             QString("Star Term %1 is available.\n\nWould you like to install it now?").arg(ver),
+#else
+            QString("Star Term %1 is available.\n\nOpen the download page?").arg(ver),
+#endif
             QMessageBox::Yes | QMessageBox::No);
         if (ret == QMessageBox::Yes) {
             if (!dlUrl.isEmpty())
