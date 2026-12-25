@@ -140,6 +140,7 @@ Section "Application" SecApp
   File "..\requirements.txt"
   File "run_star_term.bat"
   File "app.ico"
+  File "..\..\LICENSE"
 
   ${If} $0 != ""
     DetailPrint "Creating virtual environment..."

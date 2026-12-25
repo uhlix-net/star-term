@@ -6,7 +6,6 @@
 
 #include "vt100.h"
 
-// Matches terminal_widget.py (TerminalWidget) exactly.
 
 class TerminalWidget : public QWidget {
     Q_OBJECT
@@ -20,6 +19,7 @@ public:
 
     void  feed(const QByteArray &data);
     void  applySettings(const QString &fontFamily, int fontSize, const QString &cursorStyle);
+    void  setCopyOnSelect(bool enabled) { m_copyOnSelect = enabled; }
     void  scrollLines(int lines);
 
     QSize sizeHint() const override;
@@ -56,6 +56,7 @@ private:
 
     // Selection state (all in display-row coords, 0..rows-1)
     bool m_selecting   = false;
+    bool m_copyOnSelect = false;
     bool m_selActive   = false;
     int  m_selAnchorRow = 0, m_selAnchorCol = 0;
     int  m_selEndRow    = 0, m_selEndCol    = 0;

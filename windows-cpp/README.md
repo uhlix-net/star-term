@@ -22,7 +22,7 @@ Demo data: made-up servers and folders.
   - Qt **6.5.3 will not compile** under the v145 toolset: its `qvarlengtharray.h` uses
     `stdext::checked_array_iterator`, removed from the modern MSVC STL. Use 6.5.4+ / 6.9.x.
 - **libssh2** — SSH connectivity (via vcpkg)
-- **OpenSSL 3.x** — Ed25519 license verification + libssh2 backend (via vcpkg)
+- **OpenSSL 3.x** — libssh2 backend (via vcpkg)
 - **zlib** — via vcpkg (builds as `z.dll` here, *not* `zlib1.dll`)
 - **CMake 4.2+** — the `Visual Studio 18 2026` generator name was added in 4.2
 - **vcpkg** — dependency manager, used in **manifest mode** (`vcpkg.json`)
@@ -157,10 +157,14 @@ The C++ edition reads and writes the same settings files as the Python edition:
 
 Sessions and settings saved by the Python edition carry over automatically.
 
-## License Key
+## Copying terminal text
 
-Uses the same Ed25519 public key and key format as the Python edition.
-Public key: `4d055cd85dfd9c1849759c3c596b65ad99b1aee31103c6c43ea5bc98537697e6`
+In **Settings → Preferences → Terminal → Copy selection**, choose **Press Ctrl+C**
+(default) or **Automatically on selection**. Automatic mode copies on mouse
+release and keeps Ctrl+C available for interrupts. With no selection, Ctrl+C
+always goes to the terminal. Right-click Copy remains available.
 
-Trial tracking uses the Windows registry (`HKCU\Software\StarTerm`) on Windows,
-falling back to a JSON file on other platforms.
+## License
+
+Star Term is licensed under the [Apache License, Version 2.0](../LICENSE).
+Third-party components retain their own licenses.

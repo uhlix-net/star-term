@@ -1,11 +1,8 @@
 #include <QApplication>
-#include <QDialog>
 
 #include "config.h"
 #include "debug.h"
 #include "icons.h"
-#include "licensedialog.h"
-#include "licensing.h"
 #include "mainwindow.h"
 #include "theme.h"
 
@@ -62,15 +59,6 @@ int main(int argc, char *argv[]) {
     QJsonObject settings = loadSettings();
     app.setStyleSheet(getStylesheet(settings.value("theme").toString("dark")));
     app.setWindowIcon(Icons::appIcon());
-
-    // License gate
-    LicenseStatus status = getLicenseStatus();
-    if (!status.licensed && status.trialExpired) {
-        LicenseGateDialog gate;
-        if (gate.exec() != QDialog::Accepted) {
-            return 0;
-        }
-    }
 
     // Sizing lives in MainWindow so a restored geometry is not overridden here.
     MainWindow window;

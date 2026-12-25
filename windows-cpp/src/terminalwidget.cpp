@@ -203,11 +203,13 @@ void TerminalWidget::mouseMoveEvent(QMouseEvent *event) {
 }
 
 void TerminalWidget::mouseReleaseEvent(QMouseEvent *event) {
-    if (event->button() == Qt::LeftButton) {
+    if (event->button() == Qt::LeftButton && m_selecting) {
         m_selecting = false;
         // A zero-size drag (just a click) is not a selection
         if (m_selAnchorRow == m_selEndRow && m_selAnchorCol == m_selEndCol)
             m_selActive = false;
+        else if (m_copyOnSelect && m_selActive)
+            QApplication::clipboard()->setText(selectedText());
         update();
     }
     QWidget::mouseReleaseEvent(event);
@@ -360,11 +362,18 @@ void TerminalWidget::paintEvent(QPaintEvent * /*event*/) {
 }
 
 // -----------------------------------------------------------------------
-// Key press — matches keyPressEvent in terminal_widget.py exactly
+// Key press
 // -----------------------------------------------------------------------
 void TerminalWidget::keyPressEvent(QKeyEvent *event) {
     int key = event->key();
     Qt::KeyboardModifiers mods = event->modifiers();
+
+    // Modifier presses arrive before the shortcut and must preserve the selection.
+    if (key == Qt::Key_Control || key == Qt::Key_Shift ||
+        key == Qt::Key_Alt || key == Qt::Key_Meta) {
+        event->ignore();
+        return;
+    }
 
     // Scrollback paging: Shift+PageUp / Shift+PageDown
     if (key == Qt::Key_PageUp && (mods & Qt::ShiftModifier)) {
@@ -383,6 +392,12 @@ void TerminalWidget::keyPressEvent(QKeyEvent *event) {
         (key == Qt::Key_V && (mods & Qt::ControlModifier) && (mods & Qt::ShiftModifier))) {
         QString text = QApplication::clipboard()->text();
         if (!text.isEmpty()) emit dataToSend(text.toUtf8());
+        event->accept();
+        return;
+    }
+
+    if (!m_copyOnSelect && m_selActive && key == Qt::Key_C && mods == Qt::ControlModifier) {
+        QApplication::clipboard()->setText(selectedText());
         event->accept();
         return;
     }

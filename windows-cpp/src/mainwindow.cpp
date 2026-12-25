@@ -4,8 +4,6 @@
 #include "secretstore.h"
 #include "sessiondialog.h"
 #include "icons.h"
-#include "licensedialog.h"
-#include "licensing.h"
 #include "macrospanel.h"
 #include "preferencesdialog.h"
 #include "remotebrowser.h"
@@ -85,7 +83,6 @@ Version 0.7.1
 - A file that fails to download no longer cancels the rest of the queue
 - Follow Current Directory in the remote file browser is now a checkbox, so its on/off state is readable without knowing what the button colours meant
 - A remote host whose key no longer matches the one already trusted is now reported as a possible impersonation, instead of being presented like a first-time connection; accepting the change now replaces the stored key rather than adding a second one
-- An expired 30-day trial can be restarted from the dialog shown at startup. This is a pre-release convenience and is expected to be removed in the 1.0 release
 
 Version 0.7.0
 
@@ -125,7 +122,6 @@ Version 0.6.0
 - RDP passwords are passed directly to the control and no longer staged in the Windows credential store
 - Tab key is now delivered to the remote desktop instead of moving focus
 - Company logo added to the About dialog
-- Status bar shows license status, or days remaining in the trial
 
 Version 0.5.1
 
@@ -187,7 +183,6 @@ Version 0.2.0
 
 - VT100 terminal emulation with custom parser
 - SSH connectivity via libssh2
-- Ed25519 offline license verification via OpenSSL
 - Tabbed multi-session support with Multi-Exec grid view
 - Session sidebar with folder grouping and persistent storage
 - SFTP remote file browser with drag-and-drop upload/download
@@ -195,7 +190,6 @@ Version 0.2.0
 - Scrollback buffer (2000 lines) with Shift+PageUp/Down
 - Dark/Light themes, configurable font and cursor style
 - Export/import sessions (JSON)
-- 30-day trial with offline perpetual license key activation
 - NSIS Windows installer
 )";
 
@@ -247,7 +241,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     // --- Status bar ---
     m_statusBar = new SystemStatusBar(this);
     setStatusBar(m_statusBar);
-    m_statusBar->setLicenseStatus(getLicenseStatus());
 
     // --- Actions ---
     m_connectAction = new QAction("Connect...", this);
@@ -302,14 +295,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     QAction *updateHistAction = new QAction("Updates", this);
     connect(updateHistAction, &QAction::triggered, this, &MainWindow::showUpdatesDialog);
 
-    QAction *licenseAction = new QAction("License...", this);
-    connect(licenseAction, &QAction::triggered, this, &MainWindow::showLicenseDialog);
-
     QMenu *helpMenu = menuBar()->addMenu("Help");
     helpMenu->addAction(aboutAction);
     helpMenu->addAction(updateHistAction);
-    helpMenu->addSeparator();
-    helpMenu->addAction(licenseAction);
 
     m_toggleSidebarAction = new QAction("Toggle Sidebar", this);
     m_toggleSidebarAction->setIcon(Icons::sidebarToggleIcon());
@@ -708,6 +696,7 @@ void MainWindow::openWslDialog() {
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
+    pane->terminal->setCopyOnSelect(settings.value("copy_on_select").toBool());
     addPane(pane);
 
     connect(pane, &SessionPane::reconnectRequested, this, [this, pane]() {
@@ -815,6 +804,7 @@ void MainWindow::connectSession(const QJsonObject &params, const QString &name) 
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline")
     );
+    pane->terminal->setCopyOnSelect(settings.value("copy_on_select").toBool());
     addPane(pane);
 
     connect(pane, &SessionPane::reconnectRequested, this, [this, pane]() {
@@ -1055,6 +1045,7 @@ void MainWindow::openPreferencesDialog() {
         QJsonObject newTermSettings = dlg.getTerminalSettings();
         setColorTheme(newTermSettings["color_theme"].toString("Default"));
         for (SessionPane *pane : m_panes) {
+            pane->terminal->setCopyOnSelect(newTermSettings["copy_on_select"].toBool());
             pane->applySettings(
                 newTermSettings["font_family"].toString(),
                 newTermSettings["font_size"].toInt(),
@@ -1231,11 +1222,6 @@ void MainWindow::showUpdatesDialog() {
     });
 
     dlg.resize(520, 500);
-    dlg.exec();
-}
-
-void MainWindow::showLicenseDialog() {
-    LicenseDialog dlg(this);
     dlg.exec();
 }
 

@@ -112,25 +112,6 @@ Settings menu as "Preferences...") opens a tabbed Preferences dialog:
   directly - no copy of the key is made; Remove just clears the setting and
   leaves the file in place). A session can override this with its own key
   path on its Edit dialog.
-- **License** - shows the current trial/license status and lets you enter a
-  perpetual license key.
-
-## Trial and licensing
-
-Star Term is fully functional for a 30-day trial period, starting from first
-launch. The trial start date is recorded in the Windows registry
-(`HKCU\Software\StarTerm`), so it survives deleting `%APPDATA%\star_term\`.
-
-Once the trial ends, the app shows a "License Required" dialog at startup. To
-continue using Star Term, enter a perpetual license key (purchased
-separately) - this can be done from that startup dialog, or at any time
-beforehand from Preferences > License. License keys are verified offline
-(cryptographically signed) - no internet connection or license server is
-required to activate.
-
-Maintainers issuing license keys to customers should see
-`windows/licensing_tool/`.
-
 ## Tabs and Multi-Exec
 
 Each Connect (from the File menu or the sidebar) opens a new tab with its own

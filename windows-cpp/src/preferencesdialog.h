@@ -19,7 +19,7 @@ public:
         const QString &themeName   = "dark",
         const QString &colorTheme  = "Default");
 
-    // Returns {"font_family", "font_size", "cursor_style"}
+    // Returns {"font_family", "font_size", "cursor_style", "color_theme", "copy_on_select"}
     QJsonObject getTerminalSettings() const;
 
     // Returns {"theme", "debug"}
@@ -42,6 +42,7 @@ private:
     QCheckBox     *m_debugCheck       = nullptr;
     QFontComboBox *m_fontCombo        = nullptr;
     QComboBox     *m_sizeCombo        = nullptr;
+    QComboBox     *m_copyCombo        = nullptr;
     QComboBox     *m_cursorCombo      = nullptr;
     QComboBox     *m_colorThemeCombo  = nullptr;
     QLineEdit     *m_keyPathEdit      = nullptr;

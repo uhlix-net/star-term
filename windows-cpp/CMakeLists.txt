@@ -25,7 +25,6 @@ set(SOURCES
     src/debug.cpp
     src/theme.cpp
     src/icons.cpp
-    src/licensing.cpp
     src/secretstore.cpp
     src/vt100.cpp
     src/terminalwidget.cpp
@@ -40,7 +39,6 @@ set(SOURCES
     src/sidebar.cpp
     src/remotebrowser.cpp
     src/preferencesdialog.cpp
-    src/licensedialog.cpp
     src/macrospanel.cpp
     src/mainwindow.cpp
     src/statusbar.cpp
@@ -52,7 +50,6 @@ set(HEADERS
     src/colors.h
     src/theme.h
     src/icons.h
-    src/licensing.h
     src/secretstore.h
     src/sessiondialog.h
     src/vt100.h
@@ -69,7 +66,6 @@ set(HEADERS
     src/sidebar.h
     src/remotebrowser.h
     src/preferencesdialog.h
-    src/licensedialog.h
     src/macrospanel.h
     src/mainwindow.h
     src/statusbar.h

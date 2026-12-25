@@ -149,6 +149,11 @@ QWidget *PreferencesDialog::buildTerminalTab(
     m_cursorCombo->addItems({"Underline", "Block"});
     m_cursorCombo->setCurrentText(cursorStyle == "block" ? "Block" : "Underline");
 
+    m_copyCombo = new QComboBox;
+    m_copyCombo->addItem("Press Ctrl+C", false);
+    m_copyCombo->addItem("Automatically on selection", true);
+    m_copyCombo->setCurrentIndex(loadSettings().value("copy_on_select").toBool() ? 1 : 0);
+
     m_colorThemeCombo = new QComboBox;
     m_colorThemeCombo->addItems(availableThemeNames());
     m_colorThemeCombo->setCurrentText(colorTheme);
@@ -159,6 +164,7 @@ QWidget *PreferencesDialog::buildTerminalTab(
     form->addRow("Font:",         m_fontCombo);
     form->addRow("Size:",         m_sizeCombo);
     form->addRow("Cursor style:", m_cursorCombo);
+    form->addRow("Copy selection:", m_copyCombo);
     form->addRow("Color theme:",  m_colorThemeCombo);
     return w;
 }
@@ -172,6 +178,7 @@ QJsonObject PreferencesDialog::getTerminalSettings() const {
     s["font_family"]  = m_fontCombo->currentFont().family();
     s["font_size"]    = sz;
     s["cursor_style"] = m_cursorCombo->currentText().toLower();
+    s["copy_on_select"] = m_copyCombo->currentData().toBool();
     s["color_theme"]  = m_colorThemeCombo->currentText();
     return s;
 }

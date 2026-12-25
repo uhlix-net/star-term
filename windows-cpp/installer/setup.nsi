@@ -145,6 +145,7 @@ Section "Application" SecApp
   SetOutPath "$INSTDIR"
   File /r /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
   File "app.ico"
+  File "..\..\LICENSE"
   File "run_star_term.bat"
 
   ; Uninstaller and registration come first. They used to sit after the shell

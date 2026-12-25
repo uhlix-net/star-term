@@ -35,7 +35,6 @@ public slots:
     void disconnectSession();
     void showAboutDialog();
     void showUpdatesDialog();
-    void showLicenseDialog();
     void exportSessions();
     void importSessions();
     void toggleMultiExecView(bool checked);
