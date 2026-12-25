@@ -111,14 +111,24 @@ Copy the **release** vcpkg DLLs, not the ones under `debug\bin`. This is where
 
 `build\Release\` is then self-contained and runnable.
 
+## Signing a release candidate
+
+Use the existing Windows build directory for 0.8.1rc1. Run
+`cmake --build build --config Release --target star_term` from `windows-cpp`.
+CMake stages the matching MSVC runtime DLLs with the Release executable.
+Sign and verify `build\Release\star_term.exe` before running NSIS. Any relink
+replaces that signed file. After packaging, sign and verify the versioned setup
+executable separately. The unversioned setup file may belong to an older release.
+
 ## Build the NSIS Installer
 
 `setup.nsi` sweeps the tested build output recursively — it does **not** read loose
 DLLs from `installer\`, so there is nothing to stage by hand:
 
 ```nsis
-File /r /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
+File /r /x vc_redist*.exe /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
 File "app.ico"
+File "..\..\LICENSE"
 File "run_star_term.bat"
 ```
 
@@ -129,7 +139,7 @@ cd installer
 "C:\Program Files (x86)\NSIS\makensis.exe" setup.nsi
 ```
 
-Output: `installer\Output\star_term_setup.exe`
+The RC installer is `installer\Output\star_term_0.8.1rc1_setup.exe`.
 
 - The `Output\` directory must already exist — NSIS will not create it.
 - Treat any **warning 7010 "no files found" as a packaging bug**, not a warning.
@@ -159,7 +169,8 @@ Sessions and settings saved by the Python edition carry over automatically.
 
 ## Uhlix terminal background
 
-Choose **Settings → Preferences → General → Appearance → Uhlix** to enable
+Uhlix is the default for new profiles. Existing profiles can choose
+**Settings → Preferences → General → Appearance → Uhlix** to enable
 the navy and apricot theme. The Star Term ship rotates slowly behind SSH
 and WSL text. Clear **Rotate ship** to hold its current angle, or clear
 **Show ship in terminal background** to remove it. Adjust **Ship brightness**

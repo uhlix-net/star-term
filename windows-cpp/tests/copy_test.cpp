@@ -1,4 +1,5 @@
 #include "terminalwidget.h"
+#include "updatechecker.h"
 
 #include <QClipboard>
 #include <QTest>
@@ -6,8 +7,17 @@
 class CopyTest : public QObject {
     Q_OBJECT
 private slots:
+    void releaseCandidateOrder() {
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.0", "0.8.1rc1") < 0);
+        QCOMPARE(UpdateChecker::cmpVersion("v0.8.1rc1", "0.8.1rc1"), 0);
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.1rc10", "0.8.1rc2") > 0);
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.1", "0.8.1rc1") > 0);
+        QVERIFY(UpdateChecker::cmpVersion("v0.8.2", "0.8.1rc1") > 0);
+    }
+
     void shipModes() {
         TerminalWidget terminal;
+        terminal.applyPreferences({{"theme", "dark"}});
         terminal.resize(800, 500);
         terminal.feed("deploy@web-01:~$ uptime");
         terminal.show();

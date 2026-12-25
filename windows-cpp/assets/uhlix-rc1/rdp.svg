@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxsilver" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#ffcaa0"/>
+<stop offset=".58" stop-color="#ffb173"/>
+<stop offset="1" stop-color="#d4935f"/>
+</linearGradient>
+<linearGradient id="pfxblue" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#a0b8cd"/>
+<stop offset=".58" stop-color="#7397b5"/>
+<stop offset="1" stop-color="#5f7d96"/>
+</linearGradient>
+</defs>
+<path fill="url(#pfxsilver)" d="M9 17H15L16 20H19V22H5V20H8Z"/>
+<rect x="1" y="2" width="22" height="16" rx="3" fill="url(#pfxblue)"/>
+<path fill="#ffffff" fill-opacity="0.20" d="M2 12L15 3H20L2 15Z"/>
+</svg>

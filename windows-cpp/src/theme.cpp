@@ -379,8 +379,18 @@ QString getStylesheet(const QString &name) {
     QString ss = buildStylesheet(key == "uhlix" ? UHLIX_COLORS :
                                  key == "light" ? LIGHT_COLORS : DARK_COLORS);
     if (key == "uhlix")
-        ss += "QToolButton:checked, QToolButton:pressed, QPushButton:checked, "
-              "QPushButton:pressed { color: #1c120b; }";
+        ss += R"(
+QToolButton:checked, QToolButton:pressed { background: #50382d; }
+QPushButton:checked, QPushButton:pressed { color: #1c120b; }
+QLabel#sectionTitle, QTreeWidget::item:selected { color: #ffb173; }
+QPushButton#sessionConnect {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #ffc08d, stop:1 #f2a05f);
+    color: #1c120b;
+    font-weight: bold;
+}
+QPushButton#sessionConnect:hover { background: #ffc698; }
+QPushButton#sessionConnect:pressed { background: #e88b4c; }
+)";
     s_cache[key] = ss;
     return ss;
 }

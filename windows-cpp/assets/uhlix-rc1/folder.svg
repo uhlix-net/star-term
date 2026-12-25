@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxpeach" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#efb085"/>
+<stop offset=".58" stop-color="#e88b4c"/>
+<stop offset="1" stop-color="#c1733f"/>
+</linearGradient>
+</defs>
+<path fill="#966035" d="M1 6Q1 3 4 3H9L12 6H20Q23 6 23 9V17Q23 20 20 20H4Q1 20 1 17Z"/>
+<path fill="url(#pfxpeach)" d="M1 9H11L13 7H21Q23 7 23 9V18Q23 21 20 21H4Q1 21 1 18Z"/>
+</svg>

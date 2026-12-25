@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QHash>
+#include <QIconEngine>
 #include <QPainter>
 #include <QPolygonF>
 #include <QPointF>
@@ -11,6 +12,30 @@
 #include <cmath>
 
 using namespace Icons;
+
+static bool uhlixEnabled = false;
+void Icons::setUhlix(bool enabled) { uhlixEnabled = enabled; }
+
+// Actions and list items can outlive a theme switch. Choose the artwork at
+// paint time so switching appearance preserves selection and open folders.
+class AppearanceIcon final : public QIconEngine {
+    QIcon standard, uhlix;
+    const QIcon &current() const { return uhlixEnabled ? uhlix : standard; }
+public:
+    AppearanceIcon(const char *key, const QIcon &fallback)
+        : standard(fallback), uhlix(QString(":/uhlix/%1.svg").arg(key)) {}
+    QIconEngine *clone() const override { return new AppearanceIcon(*this); }
+    void paint(QPainter *p, const QRect &r, QIcon::Mode mode, QIcon::State state) override {
+        current().paint(p, r, Qt::AlignCenter, mode, state);
+    }
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override {
+        return current().pixmap(size, mode, state);
+    }
+    QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state,
+                         qreal scale) override {
+        return current().pixmap(size, scale, mode, state);
+    }
+};
 
 // -----------------------------------------------------------------------
 // Rendering helper
@@ -53,6 +78,7 @@ static QIcon makeIcon(const char *key, int size, DrawFn draw) {
         p.end();
         icon.addPixmap(pm);
     }
+    icon = QIcon(new AppearanceIcon(key, icon));
     s_iconCache.insert(cacheKey, icon);
     return icon;
 }
@@ -153,7 +179,7 @@ QIcon Icons::terminalIcon(int size) {
 // app_icon  — loaded from bundled PNG resource
 // -----------------------------------------------------------------------
 QIcon Icons::appIcon() {
-    return QIcon(":/icon.png");
+    return uhlixEnabled ? QIcon(":/uhlix/app.svg") : QIcon(":/icon.png");
 }
 
 // -----------------------------------------------------------------------
@@ -178,7 +204,7 @@ QIcon Icons::folderIcon(int size) {
 }
 
 QIcon Icons::directoryIcon(int size) {
-    return folderIcon(size);
+    return makeIcon("directory", size, drawFolder);
 }
 
 // -----------------------------------------------------------------------
@@ -260,7 +286,7 @@ QIcon Icons::refreshIcon(int size) {
 }
 
 QIcon Icons::sessionsIcon(int size) {
-    return terminalIcon(size);
+    return makeIcon("sessions", size, drawTerminal);
 }
 
 // -----------------------------------------------------------------------

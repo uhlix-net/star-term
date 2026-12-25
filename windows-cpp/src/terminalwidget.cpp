@@ -293,7 +293,7 @@ bool TerminalWidget::focusNextPrevChild(bool /*next*/) {
 
 void TerminalWidget::applyPreferences(const QJsonObject &settings) {
     m_copyOnSelect = settings.value("copy_on_select").toBool();
-    m_uhlix = settings.value("theme").toString() == "uhlix";
+    m_uhlix = settings.value("theme").toString("uhlix") == "uhlix";
     m_showShip = m_uhlix && settings.value("uhlix_show_ship").toBool(true);
     m_shipBrightness = qBound(1, settings.value("uhlix_ship_brightness")
                                     .toInt(defaultShipBrightness), 100);
@@ -320,7 +320,7 @@ void TerminalWidget::hideEvent(QHideEvent *event) {
 QRect TerminalWidget::shipBounds() const {
     const int usableWidth = width() - m_scrollbarWidth;
     const int w = usableWidth * 9 / 10;
-    const int h = qMin(height(), w * 23 / 34);
+    const int h = qMin(height(), w * 26 / 34);
     return QRect((usableWidth-w)/2, (height()-h)/2, w, h);
 }
 

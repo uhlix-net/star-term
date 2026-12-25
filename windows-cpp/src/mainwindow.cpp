@@ -61,9 +61,16 @@
 #include <QTimer>
 #include <QUrl>
 
-static const QString APP_VERSION = "0.8.0";
+static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.0
+static const QString UPDATE_HISTORY = R"(Version 0.8.1rc1
+
+- New Uhlix appearance with filled icons and a rotating ship. Adjust brightness, pause or hide it in Preferences > General.
+- Choose Ctrl+C or automatic copy on selection in Preferences > Terminal.
+- Star Term is now Apache 2.0 licensed. No activation or trial is required.
+- The Windows installer includes the Visual C++ runtime.
+
+Version 0.8.0
 
 - File > Connect now opens the same dialog as New Session in the Sessions pane, instead of a second, slightly different one. It gains a "Save to Sessions" tick box, off by default, so a connection can be kept for later without retyping it
 - Opening a saved session no longer stops to ask for the SSH key passphrase. The passphrase now lives on the session profile (Edit > SSH Options), hidden as you type with a Show/Hide button, and is stored encrypted for your Windows account rather than in plain text
@@ -1030,7 +1037,7 @@ void MainWindow::openPreferencesDialog() {
         settings.value("font_family").toString("Courier New"),
         settings.value("font_size").toInt(10),
         settings.value("cursor_style").toString("underline"),
-        settings.value("theme").toString("dark"),
+        settings.value("theme").toString("uhlix"),
         prevColorTheme
     );
 
@@ -1067,9 +1074,12 @@ void MainWindow::openPreferencesDialog() {
             settings[it.key()] = it.value();
         saveSettings(settings);
         for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
+        Icons::setUhlix(settings.value("theme").toString("uhlix") == "uhlix");
+        setWindowIcon(Icons::appIcon());
+        qApp->setWindowIcon(Icons::appIcon());
         clearStylesheetCache();
         qApp->setStyleSheet(
-            getStylesheet(settings.value("theme").toString("dark")));
+            getStylesheet(settings.value("theme").toString("uhlix")));
     } else {
         // Restore both previews without writing preferences.
         setColorTheme(prevColorTheme);

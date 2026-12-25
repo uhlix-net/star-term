@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(star_term VERSION 0.8.0)
+project(star_term VERSION 0.8.1)
+set(STAR_TERM_VERSION "${PROJECT_VERSION}rc1")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -91,6 +92,19 @@ else()
 endif()
 
 target_include_directories(star_term PRIVATE src)
+target_compile_definitions(star_term PRIVATE STAR_TERM_VERSION="${STAR_TERM_VERSION}")
+
+if(MSVC)
+    # Ship the matching CRT beside the executable even on machines with an older runtime.
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+    include(InstallRequiredSystemLibraries)
+    if(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS)
+        add_custom_command(TARGET star_term POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS} "$<TARGET_FILE_DIR:star_term>"
+            VERBATIM)
+    endif()
+endif()
 
 target_link_libraries(star_term PRIVATE
     Qt6::Core

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxmint" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#ffcaa0"/>
+<stop offset=".58" stop-color="#ffb173"/>
+<stop offset="1" stop-color="#d4935f"/>
+</linearGradient>
+<linearGradient id="pfxblue" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#a0b8cd"/>
+<stop offset=".58" stop-color="#7397b5"/>
+<stop offset="1" stop-color="#5f7d96"/>
+</linearGradient>
+<linearGradient id="pfxpeach" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#ffcaa0"/>
+<stop offset=".58" stop-color="#ffb173"/>
+<stop offset="1" stop-color="#d4935f"/>
+</linearGradient>
+</defs>
+<rect x="2" y="2" width="9" height="9" rx="2.5" fill="url(#pfxpeach)"/>
+<rect x="13" y="2" width="9" height="9" rx="2.5" fill="url(#pfxblue)"/>
+<rect x="2" y="13" width="9" height="9" rx="2.5" fill="url(#pfxblue)"/>
+<rect x="13" y="13" width="9" height="9" rx="2.5" fill="url(#pfxmint)"/>
+</svg>

@@ -11,6 +11,8 @@
 
 namespace Icons {
 
+void setUhlix(bool enabled);
+
 // Color constants
 inline const QColor ACCENT_GREEN  = QColor(39, 201, 63);
 inline const QColor ACCENT_RED    = QColor(232, 71, 71);

@@ -37,8 +37,8 @@ std::vector<Face> buildShip() {
         // Divide the swept wings into panels for depth sorting during the orbit.
         for (int i = 0; i < 10; ++i) {
             auto wing = [side](float t, float u) {
-                Point outer(7.2f*t, .8f, 10*t-5);
-                Point inner(4.6f*t, .8f, 6.6f*t-1.6f);
+                Point outer(7.2f*t, .8f, 5-10*t);
+                Point inner(4.6f*t, .8f, 1.6f-6.6f*t);
                 Point p = outer*(1-u) + inner*u;
                 p.setX(side*p.x());
                 return p;
@@ -48,14 +48,14 @@ std::vector<Face> buildShip() {
             Point down(0,1.5f,0);
             const auto panel = i%2 ? hull : hull.lighter(108);
             face({p,q,wing(b,.18f),wing(a,.18f)}, panel);
-            face({wing(a,.4f),wing(b,.4f),r,s}, panel);
+            face({wing(a,.62f),wing(b,.62f),r,s}, panel);
             face({p,q,q-down,p-down},edge);
             face({s,r,r-down,s-down},edge);
             if (i == 9) face({q,r,r-down,q-down},edge);
             face({wing(a,.18f),wing(b,.18f),
-                  wing(b,.4f),wing(a,.4f)},trim);
+                  wing(b,.62f),wing(a,.62f)},trim);
         }
-        deck({{4.7f*side,0,3.6f},{8.3f*side,0,3.6f},{8.3f*side,0,4.7f},{4.7f*side,0,4.7f}},.35f,hull);
+        deck({{5.6f*side,0,3.6f},{8.3f*side,0,3.6f},{8.3f*side,0,4.7f},{5.6f*side,0,4.7f}},.35f,hull);
         // Cylindrical engine pods with luminous intake and exhaust caps.
         auto ring = [side](int i, float z, float radius) {
             float angle = i*6.2831853f/16;
@@ -96,7 +96,7 @@ void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &
                   int brightness) {
     static const auto mesh = buildShip();
     const Point right(-std::sin(angle),0,std::cos(angle));
-    const Point camera(.8*std::cos(angle),.6,.8*std::sin(angle));
+    const Point camera(.6*std::cos(angle),.8,.6*std::sin(angle));
     const Point up = Point::crossProduct(right,camera);
     struct Projected { float depth; const Face *face; };
     std::vector<Projected> order;
@@ -112,7 +112,7 @@ void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &
     QPolygonF silhouette;
     for (const auto &f : mesh)
         for (auto v : f.vertices) silhouette << project(v);
-    const double scale = qMin(bounds.width()/34., bounds.height()/23.);
+    const double scale = qMin(bounds.width()/34., bounds.height()/26.);
     if (scale <= 0) return;
     p.save();
     p.translate(QRectF(bounds).center());

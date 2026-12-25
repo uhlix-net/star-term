@@ -100,6 +100,7 @@ SessionSidebar::SessionSidebar(QWidget *parent) : QWidget(parent) {
     el->addWidget(removeBtn);
 
     QPushButton *connectBtn = new QPushButton("Connect");
+    connectBtn->setObjectName("sessionConnect");
     connect(connectBtn, &QPushButton::clicked, this, &SessionSidebar::onConnect);
 
     QLabel *title = new QLabel("Sessions");
