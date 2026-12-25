@@ -3,7 +3,7 @@
 #include <QPixmap>
 #include <QColor>
 
-// Programmatically-drawn icons (no bundled image assets needed).
+// Use the embedded filled SVGs across appearances. Raster fallback for missing SVG support.
 //
 // Every icon is rendered at 1x, 2x and 3x and handed to QIcon as three
 // pixmaps, so Windows display scaling picks a sharp one instead of
@@ -11,7 +11,6 @@
 
 namespace Icons {
 
-void setUhlix(bool enabled);
 
 // Color constants
 inline const QColor ACCENT_GREEN  = QColor(39, 201, 63);

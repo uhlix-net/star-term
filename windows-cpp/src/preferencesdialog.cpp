@@ -34,8 +34,16 @@ PreferencesDialog::PreferencesDialog(
 {
     setWindowTitle("Preferences");
 
+    auto *appearance = new QFormLayout;
+    m_themeCombo = new QComboBox;
+    m_themeCombo->setObjectName("applicationTheme");
+    m_themeCombo->addItems({"Uhlix", "Light", "Dark"});
+    m_themeCombo->setCurrentText(themeName == "uhlix" ? "Uhlix" :
+                                 themeName == "light" ? "Light" : "Dark");
+    appearance->addRow("Application theme:", m_themeCombo);
+
     QTabWidget *tabs = new QTabWidget;
-    tabs->addTab(buildGeneralTab(themeName),                                         "General");
+    tabs->addTab(buildGeneralTab(),                                         "General");
     tabs->addTab(buildTerminalTab(fontFamily, fontSize, cursorStyle, colorTheme),    "Terminal");
     connect(m_shipBrightness, &QSlider::valueChanged, this, &PreferencesDialog::shipPreviewRequested);
     connect(m_showShip, &QCheckBox::toggled, this, &PreferencesDialog::shipPreviewRequested);
@@ -49,18 +57,14 @@ PreferencesDialog::PreferencesDialog(
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->addLayout(appearance);
     layout->addWidget(tabs);
     layout->addWidget(buttons);
 }
 
 // -----------------------------------------------------------------------
-QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
+QWidget *PreferencesDialog::buildGeneralTab() {
     QWidget *w = new QWidget;
-
-    m_themeCombo = new QComboBox;
-    m_themeCombo->addItems({"Dark", "Light", "Uhlix"});
-    m_themeCombo->setCurrentText(themeName == "uhlix" ? "Uhlix" :
-                                 themeName == "light" ? "Light" : "Dark");
 
     QJsonObject settings = loadSettings();
     m_showShip = new QCheckBox("Show ship in terminal background");
@@ -108,7 +112,6 @@ QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
     debugNote->setWordWrap(true);
 
     QFormLayout *form = new QFormLayout(w);
-    form->addRow("Appearance:", m_themeCombo);
     form->addRow(m_showShip);
     form->addRow(m_rotateShip);
     form->addRow(brightnessRow);
@@ -202,17 +205,25 @@ QWidget *PreferencesDialog::buildTerminalTab(
     m_copyCombo->setCurrentIndex(loadSettings().value("copy_on_select").toBool() ? 1 : 0);
 
     m_colorThemeCombo = new QComboBox;
+    m_colorThemeCombo->setObjectName("terminalColors");
     m_colorThemeCombo->addItems(availableThemeNames());
     m_colorThemeCombo->setCurrentText(colorTheme);
-    connect(m_colorThemeCombo, &QComboBox::currentTextChanged,
-            this, &PreferencesDialog::colorThemePreviewRequested);
+    connect(m_colorThemeCombo, &QComboBox::currentTextChanged, this, [this](const QString &name) {
+        if (name == "Uhlix") m_themeCombo->setCurrentText("Uhlix");
+        emit colorThemePreviewRequested(name);
+    });
 
     QFormLayout *form = new QFormLayout(w);
     form->addRow("Font:",         m_fontCombo);
     form->addRow("Size:",         m_sizeCombo);
     form->addRow("Cursor style:", m_cursorCombo);
     form->addRow("Copy selection:", m_copyCombo);
-    form->addRow("Color theme:",  m_colorThemeCombo);
+    form->addRow("Terminal colors:", m_colorThemeCombo);
+    auto *hint = new QLabel("Uhlix also selects the Uhlix application theme. "
+                            "Other palettes change only terminal colors.");
+    hint->setWordWrap(true);
+    hint->setObjectName("mutedNote");
+    form->addRow(hint);
     return w;
 }
 

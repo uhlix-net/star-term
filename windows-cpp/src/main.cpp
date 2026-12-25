@@ -58,7 +58,6 @@ int main(int argc, char *argv[]) {
     // Apply stylesheet (must happen after QApplication, before any pixmaps)
     QJsonObject settings = loadSettings();
     const QString appearance = settings.value("theme").toString("uhlix");
-    Icons::setUhlix(appearance == "uhlix");
     app.setStyleSheet(getStylesheet(appearance));
     app.setWindowIcon(Icons::appIcon());
 

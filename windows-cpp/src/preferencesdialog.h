@@ -17,7 +17,7 @@ public:
         const QString &fontFamily  = "Courier New",
         int fontSize               = 10,
         const QString &cursorStyle = "underline",
-        const QString &themeName   = "dark",
+        const QString &themeName   = "uhlix",
         const QString &colorTheme  = "Default");
 
     // Returns {"font_family", "font_size", "cursor_style", "color_theme", "copy_on_select"}
@@ -35,7 +35,7 @@ private slots:
     void removeKey();
 
 private:
-    QWidget *buildGeneralTab(const QString &themeName);
+    QWidget *buildGeneralTab();
     QWidget *buildTerminalTab(const QString &fontFamily, int fontSize,
                               const QString &cursorStyle, const QString &colorTheme);
     QWidget *buildSSHTab();

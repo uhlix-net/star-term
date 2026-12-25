@@ -170,12 +170,16 @@ Sessions and settings saved by the Python edition carry over automatically.
 ## Uhlix terminal background
 
 Uhlix is the default for new profiles. Existing profiles can choose
-**Settings → Preferences → General → Appearance → Uhlix** to enable
+**Settings → Preferences → Application theme → Uhlix** above the tabs to enable
 the navy and apricot theme. The Star Term ship rotates slowly behind SSH
-and WSL text. Clear **Rotate ship** to hold its current angle, or clear
+and WSL text. On **General**, clear **Rotate ship** to hold its current angle, or clear
 **Show ship in terminal background** to remove it. Adjust **Ship brightness**
 from 1% to 100% (default 35%) while the ship is visible, even when paused.
 Open terminals preview the changes. Click **OK** to save or **Cancel** to revert.
+
+All three appearances use the filled icons. Choosing **Uhlix** in
+**Terminal → Terminal colors** selects the Uhlix application theme too.
+The other terminal palettes affect ANSI colors independently.
 
 The settings persist across launches. Hidden tabs
 stop animating. Light and Dark never display the ship. The terminal color

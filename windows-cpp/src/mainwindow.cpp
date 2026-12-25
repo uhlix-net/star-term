@@ -1043,6 +1043,8 @@ void MainWindow::openPreferencesDialog() {
 
     connect(&dlg, &PreferencesDialog::shipPreviewRequested, this, [this, &dlg, settings] {
         QJsonObject preview = dlg.getGeneralSettings();
+        const auto style = getStylesheet(preview.value("theme").toString());
+        if (qApp->styleSheet() != style) qApp->setStyleSheet(style);
         preview["copy_on_select"] = settings.value("copy_on_select");
         for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(preview);
     });
@@ -1074,14 +1076,10 @@ void MainWindow::openPreferencesDialog() {
             settings[it.key()] = it.value();
         saveSettings(settings);
         for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
-        Icons::setUhlix(settings.value("theme").toString("uhlix") == "uhlix");
-        setWindowIcon(Icons::appIcon());
-        qApp->setWindowIcon(Icons::appIcon());
-        clearStylesheetCache();
-        qApp->setStyleSheet(
-            getStylesheet(settings.value("theme").toString("uhlix")));
+        qApp->setStyleSheet(getStylesheet(settings.value("theme").toString("uhlix")));
     } else {
-        // Restore both previews without writing preferences.
+        // Restore the window and terminal previews without writing preferences.
+        qApp->setStyleSheet(getStylesheet(settings.value("theme").toString("uhlix")));
         setColorTheme(prevColorTheme);
         for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
     }

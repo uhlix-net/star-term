@@ -1,12 +1,54 @@
 #include "terminalwidget.h"
 #include "updatechecker.h"
 
+#include "preferencesdialog.h"
+#include "icons.h"
+
+#include <QComboBox>
+#include <QTabWidget>
+#include <QTemporaryDir>
 #include <QClipboard>
 #include <QTest>
 
 class CopyTest : public QObject {
     Q_OBJECT
+private:
+    QTemporaryDir profile;
+    QByteArray previousAppData = qgetenv("APPDATA");
+
 private slots:
+    void initTestCase() {
+        QVERIFY(profile.isValid());
+        QVERIFY(qputenv("APPDATA", profile.path().toUtf8()));
+    }
+
+    void cleanupTestCase() {
+        if (previousAppData.isNull()) qunsetenv("APPDATA");
+        else qputenv("APPDATA", previousAppData);
+    }
+
+    void appearanceSelection() {
+        PreferencesDialog dialog(nullptr, "Courier New", 10, "underline", "light");
+        dialog.show();
+        auto *tabs = dialog.findChild<QTabWidget *>();
+        auto *appearance = dialog.findChild<QComboBox *>("applicationTheme");
+        auto *palette = dialog.findChild<QComboBox *>("terminalColors");
+        QVERIFY(tabs && appearance && palette);
+        QCOMPARE(appearance->currentText(), QString("Light"));
+        for (int i = 0; i < tabs->count(); ++i) {
+            tabs->setCurrentIndex(i);
+            QVERIFY(appearance->isVisible());
+        }
+        palette->setCurrentText("Nord");
+        QCOMPARE(appearance->currentText(), QString("Light"));
+        palette->setCurrentText("Uhlix");
+        QCOMPARE(dialog.getGeneralSettings()["theme"].toString(), QString("uhlix"));
+        QCOMPARE(dialog.getTerminalSettings()["color_theme"].toString(), QString("Uhlix"));
+        auto expected = QIcon(":/uhlix/terminal.svg").pixmap(24);
+        QVERIFY(!expected.isNull());
+        QCOMPARE(Icons::sshIcon().pixmap(24).toImage(), expected.toImage());
+    }
+
     void releaseCandidateOrder() {
         QVERIFY(UpdateChecker::cmpVersion("v0.8.0", "0.8.1rc1") < 0);
         QCOMPARE(UpdateChecker::cmpVersion("v0.8.1rc1", "0.8.1rc1"), 0);

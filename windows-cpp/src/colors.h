@@ -23,6 +23,13 @@ inline QList<TerminalColorTheme> builtinTerminalThemes() {
             {"brightgreen","#55FF55"},{"brightyellow","#FFFF55"},{"brightbrown","#FFFF55"},
             {"brightblue","#5555FF"},{"brightmagenta","#FF55FF"},{"brightcyan","#55FFFF"},
             {"brightwhite","#FFFFFF"}}},
+        {"Uhlix", "#f3f6f9", "#0b111b", {
+            {"black","#101925"},{"red","#ff8984"},{"green","#6fdbba"},{"yellow","#ffb173"},
+            {"brown","#e88b4c"},{"blue","#8dc5ff"},{"magenta","#c2a9ff"},{"cyan","#64daee"},
+            {"white","#bac6d3"},{"brightblack","#8297ae"},{"brightred","#ffa7a1"},
+            {"brightgreen","#91efd1"},{"brightyellow","#ffd0a8"},{"brightbrown","#ffc08d"},
+            {"brightblue","#b3d9ff"},{"brightmagenta","#ddcaff"},{"brightcyan","#91efff"},
+            {"brightwhite","#f3f6f9"}}},
         {"Solarized Dark", "#839496", "#002B36", {
             {"black","#073642"},{"red","#DC322F"},{"green","#859900"},{"yellow","#B58900"},
             {"brown","#B58900"},{"blue","#268BD2"},{"magenta","#D33682"},{"cyan","#2AA198"},
