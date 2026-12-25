@@ -7,6 +7,7 @@ class QComboBox;
 class QFontComboBox;
 class QCheckBox;
 class QLineEdit;
+class QSlider;
 
 class PreferencesDialog : public QDialog {
     Q_OBJECT
@@ -22,10 +23,11 @@ public:
     // Returns {"font_family", "font_size", "cursor_style", "color_theme", "copy_on_select"}
     QJsonObject getTerminalSettings() const;
 
-    // Returns {"theme", "debug"}
+    // Application appearance, Uhlix background and debug settings.
     QJsonObject getGeneralSettings() const;
 
 signals:
+    void shipPreviewRequested();
     void colorThemePreviewRequested(const QString &themeName);
 
 private slots:
@@ -40,6 +42,7 @@ private:
 
     QComboBox     *m_themeCombo       = nullptr;
     QCheckBox     *m_showShip = nullptr;
+    QSlider       *m_shipBrightness = nullptr;
     QCheckBox     *m_rotateShip = nullptr;
     QCheckBox     *m_debugCheck       = nullptr;
     QFontComboBox *m_fontCombo        = nullptr;

@@ -1034,6 +1034,12 @@ void MainWindow::openPreferencesDialog() {
         prevColorTheme
     );
 
+    connect(&dlg, &PreferencesDialog::shipPreviewRequested, this, [this, &dlg, settings] {
+        QJsonObject preview = dlg.getGeneralSettings();
+        preview["copy_on_select"] = settings.value("copy_on_select");
+        for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(preview);
+    });
+
     // Live color theme preview while dialog is open
     connect(&dlg, &PreferencesDialog::colorThemePreviewRequested,
             this, [this](const QString &name) {
@@ -1065,9 +1071,9 @@ void MainWindow::openPreferencesDialog() {
         qApp->setStyleSheet(
             getStylesheet(settings.value("theme").toString("dark")));
     } else {
-        // Cancelled — revert live color theme preview
+        // Restore both previews without writing preferences.
         setColorTheme(prevColorTheme);
-        for (SessionPane *pane : m_panes) pane->terminal->update();
+        for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
     }
 }
 

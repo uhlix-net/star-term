@@ -295,6 +295,8 @@ void TerminalWidget::applyPreferences(const QJsonObject &settings) {
     m_copyOnSelect = settings.value("copy_on_select").toBool();
     m_uhlix = settings.value("theme").toString() == "uhlix";
     m_showShip = m_uhlix && settings.value("uhlix_show_ship").toBool(true);
+    m_shipBrightness = qBound(1, settings.value("uhlix_ship_brightness")
+                                    .toInt(defaultShipBrightness), 100);
     m_rotateShip = m_showShip && settings.value("uhlix_rotate_ship").toBool(true);
     updateShipTimer();
     update();
@@ -316,8 +318,10 @@ void TerminalWidget::hideEvent(QHideEvent *event) {
 }
 
 QRect TerminalWidget::shipBounds() const {
-    int size = qMin(width() * 2 / 3, height());
-    return QRect((width()-size)/2, (height()-size)/2, size, size);
+    const int usableWidth = width() - m_scrollbarWidth;
+    const int w = usableWidth * 9 / 10;
+    const int h = qMin(height(), w * 23 / 34);
+    return QRect((usableWidth-w)/2, (height()-h)/2, w, h);
 }
 
 void TerminalWidget::paintEvent(QPaintEvent *event) {
@@ -328,7 +332,7 @@ void TerminalWidget::paintEvent(QPaintEvent *event) {
     const QString foreground = useUhlixColors ? QStringLiteral("#f3f6f9") : DEFAULT_FG;
     painter.fillRect(rect(), QColor(background));
     if (m_showShip && event->rect().intersects(shipBounds()))
-        drawStarship(painter, shipBounds(), m_shipAngle, QColor(background));
+        drawStarship(painter, shipBounds(), m_shipAngle, QColor(background), m_shipBrightness);
     painter.setFont(m_font);
     int ascent = painter.fontMetrics().ascent();
 

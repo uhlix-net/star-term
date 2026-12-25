@@ -162,9 +162,11 @@ Sessions and settings saved by the Python edition carry over automatically.
 Choose **Settings → Preferences → General → Appearance → Uhlix** to enable
 the navy and apricot theme. The Star Term ship rotates slowly behind SSH
 and WSL text. Clear **Rotate ship** to hold its current angle, or clear
-**Show ship in terminal background** to remove it. Click **OK** to save.
+**Show ship in terminal background** to remove it. Adjust **Ship brightness**
+from 1% to 100% (default 35%) while the ship is visible, even when paused.
+Open terminals preview the changes. Click **OK** to save or **Cancel** to revert.
 
-The two choices are independent and persist across launches. Hidden tabs
+The settings persist across launches. Hidden tabs
 stop animating. Light and Dark never display the ship. The terminal color
 scheme under **Terminal** still controls ANSI colors.
 

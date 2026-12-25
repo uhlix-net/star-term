@@ -1,4 +1,7 @@
 #pragma once
 #include <QPainter>
 
-void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &background);
+inline constexpr int defaultShipBrightness = 35;
+
+void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &background,
+                  int brightness = defaultShipBrightness);

@@ -1,5 +1,7 @@
 #include "preferencesdialog.h"
 #include "colors.h"
+#include "starship.h"
+#include <QSlider>
 #include "config.h"
 #include "debug.h"
 
@@ -35,6 +37,10 @@ PreferencesDialog::PreferencesDialog(
     QTabWidget *tabs = new QTabWidget;
     tabs->addTab(buildGeneralTab(themeName),                                         "General");
     tabs->addTab(buildTerminalTab(fontFamily, fontSize, cursorStyle, colorTheme),    "Terminal");
+    connect(m_shipBrightness, &QSlider::valueChanged, this, &PreferencesDialog::shipPreviewRequested);
+    connect(m_showShip, &QCheckBox::toggled, this, &PreferencesDialog::shipPreviewRequested);
+    connect(m_rotateShip, &QCheckBox::toggled, this, &PreferencesDialog::shipPreviewRequested);
+    connect(m_themeCombo, &QComboBox::currentTextChanged, this, &PreferencesDialog::shipPreviewRequested);
     tabs->addTab(buildSSHTab(),                                                      "SSH Key");
 
     QDialogButtonBox *buttons = new QDialogButtonBox(
@@ -61,10 +67,30 @@ QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
     m_rotateShip = new QCheckBox("Rotate ship");
     m_showShip->setChecked(settings.value("uhlix_show_ship").toBool(true));
     m_rotateShip->setChecked(settings.value("uhlix_rotate_ship").toBool(true));
-    auto updateShipControls = [this] {
+    auto *brightnessRow = new QWidget(w);
+    auto *row = new QHBoxLayout(brightnessRow);
+    row->setContentsMargins(0, 0, 0, 0);
+    auto *label = new QLabel("Ship brightness");
+    auto *percent = new QLabel;
+    percent->setMinimumWidth(percent->fontMetrics().horizontalAdvance("100%"));
+    m_shipBrightness = new QSlider(Qt::Horizontal);
+    m_shipBrightness->setAccessibleName(label->text());
+    m_shipBrightness->setRange(1, 100);
+    m_shipBrightness->setMinimumWidth(120);
+    connect(m_shipBrightness, &QSlider::valueChanged, percent, [percent](int value) {
+        percent->setText(QString("%1%").arg(value));
+    });
+    m_shipBrightness->setValue(settings.value("uhlix_ship_brightness").toInt(defaultShipBrightness));
+    percent->setText(QString("%1%").arg(m_shipBrightness->value()));
+    row->addWidget(label);
+    row->addWidget(m_shipBrightness, 1);
+    row->addWidget(percent);
+    auto updateShipControls = [this, brightnessRow] {
         const bool uhlix = m_themeCombo->currentText() == "Uhlix";
         m_showShip->setVisible(uhlix);
         m_rotateShip->setVisible(uhlix);
+        brightnessRow->setVisible(uhlix);
+        brightnessRow->setEnabled(m_showShip->isChecked());
         m_rotateShip->setEnabled(m_showShip->isChecked());
     };
     connect(m_themeCombo, &QComboBox::currentTextChanged, this, updateShipControls);
@@ -85,6 +111,7 @@ QWidget *PreferencesDialog::buildGeneralTab(const QString &themeName) {
     form->addRow("Appearance:", m_themeCombo);
     form->addRow(m_showShip);
     form->addRow(m_rotateShip);
+    form->addRow(brightnessRow);
     updateShipControls();
     form->addRow(m_debugCheck);
     form->addRow(debugNote);
@@ -95,6 +122,7 @@ QJsonObject PreferencesDialog::getGeneralSettings() const {
     QJsonObject s;
     s["theme"] = m_themeCombo->currentText().toLower();
     s["uhlix_show_ship"] = m_showShip->isChecked();
+    s["uhlix_ship_brightness"] = m_shipBrightness->value();
     s["uhlix_rotate_ship"] = m_rotateShip->isChecked();
     s["debug"] = m_debugCheck->isChecked();
     return s;

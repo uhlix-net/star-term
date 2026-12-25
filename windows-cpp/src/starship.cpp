@@ -24,7 +24,7 @@ std::vector<Face> buildShip() {
         const Point center = sum / float(points.size());
         mesh.push_back({std::move(points), color, center});
     };
-    const QColor hull("#55718c"), edge("#304762"), trim("#ffb173"), light("#6fdbba");
+    const QColor hull("#324564"), edge("#233451"), trim("#00d9ff"), light("#7c5cff");
     // Each strip has a top deck and darker vertical sides.
     auto deck = [&](std::vector<Point> top, float height, QColor paint) {
         for (size_t i = 0; i < top.size(); ++i) {
@@ -64,15 +64,15 @@ std::vector<Face> buildShip() {
         for (int i = 0; i < 16; ++i) {
             for (int j = 0; j < 8; ++j) {
                 float z = .85f + j*.94f;
-                QColor paint = i == (side > 0 ? 1 : 6) ? trim :
+                QColor paint = i == (side > 0 ? 1 : 6) ? light :
                     hull.lighter(80 + int(50*std::sin(i*6.2831853f/16)));
                 face({ring(i,z,.62f),ring(i+1,z,.62f),
                       ring(i+1,z+.94f,.62f),ring(i,z+.94f,.62f)},paint);
             }
-            face({ring(i,.85f,.62f),ring(i+1,.85f,.62f),ring(0,.42f,0)},light);
+            face({ring(i,.85f,.62f),ring(i+1,.85f,.62f),ring(0,.42f,0)},trim);
             face({ring(i,8.37f,.62f),ring(i+1,8.37f,.62f),
                   ring(i+1,9,.37f),ring(i,9,.37f)},edge);
-            face({ring(i,9,.37f),ring(i+1,9,.37f),ring(0,9,0)},light);
+            face({ring(i,9,.37f),ring(i+1,9,.37f),ring(0,9,0)},QColor("#d2f4ff"));
         }
     }
     for (int i = 0; i < 10; ++i) {
@@ -92,10 +92,11 @@ std::vector<Face> buildShip() {
 }
 } // namespace
 
-void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &background) {
+void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &background,
+                  int brightness) {
     static const auto mesh = buildShip();
     const Point right(-std::sin(angle),0,std::cos(angle));
-    const Point camera(.91*std::cos(angle),.415,.91*std::sin(angle));
+    const Point camera(.8*std::cos(angle),.6,.8*std::sin(angle));
     const Point up = Point::crossProduct(right,camera);
     struct Projected { float depth; const Face *face; };
     std::vector<Projected> order;
@@ -103,20 +104,46 @@ void drawStarship(QPainter &p, const QRect &bounds, double angle, const QColor &
     for (auto &f : mesh) order.push_back({Point::dotProduct(f.center,camera),&f});
     std::sort(order.begin(),order.end(),[](auto a, auto b) { return a.depth < b.depth; });
 
+    auto project = [&](Point v) {
+        return QPointF(Point::dotProduct(v,right), -Point::dotProduct(v,up));
+    };
+    // Center the projected hull, excluding the fading exhaust. Leave room
+    // for the full trail sweep without changing scale as the ship turns.
+    QPolygonF silhouette;
+    for (const auto &f : mesh)
+        for (auto v : f.vertices) silhouette << project(v);
+    const double scale = qMin(bounds.width()/34., bounds.height()/23.);
+    if (scale <= 0) return;
     p.save();
-    p.translate(bounds.center());
-    const double scale = bounds.width()/24.;
+    p.translate(QRectF(bounds).center());
     p.scale(scale,scale);
+    p.translate(-silhouette.boundingRect().center());
     p.setRenderHint(QPainter::Antialiasing);
+    // Overlapping wisps taper from each nacelle. Paint behind the solid
+    // geometry so the far engine cannot shine through the hull.
+    p.setPen(Qt::NoPen);
+    for (float side : {-1.f, 1.f}) {
+        for (int i = 0; i < 32; ++i) {
+            double t = i / 32.;
+            QPointF center = project({side*8.3f,-.65f, float(9 + t*6.5)});
+            double radius = 1.02 - .65*t;
+            QRadialGradient plume(center, radius);
+            int alpha = qRound(brightness * (1-t) * (1-t) * 1.55);
+            plume.setColorAt(0, QColor(195,242,255,alpha));
+            plume.setColorAt(.37, QColor(0,217,255,alpha/2));
+            plume.setColorAt(1, QColor(0,150,255,0));
+            p.setBrush(plume);
+            p.drawEllipse(center,radius,radius);
+        }
+    }
     // Preblend opaque faces so hidden surfaces cannot shine through the hull.
-    auto blend = [](int bg, int fg) { return (bg*81 + fg*19)/100; };
+    auto blend = [brightness](int bg, int fg) {
+        return (bg*(100-brightness) + fg*brightness)/100;
+    };
     QPolygonF poly;
     for (auto item : order) {
         poly.clear();
-        for (auto point : item.face->vertices) {
-            point.setZ(point.z()-1.5f);
-            poly << QPointF(Point::dotProduct(point,right),-Point::dotProduct(point,up));
-        }
+        for (auto point : item.face->vertices) poly << project(point);
         const auto &c = item.face->color;
         QColor paint(blend(background.red(),c.red()), blend(background.green(),c.green()),
                      blend(background.blue(),c.blue()));

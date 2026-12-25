@@ -61,7 +61,8 @@ private:
     void updateShipTimer();
     QRect shipBounds() const;
     QTimer m_shipTimer;
-    double m_shipAngle = .85;
+    double m_shipAngle = .65;
+    int m_shipBrightness = 0;
     bool m_uhlix = false;
     bool m_showShip = false;
     bool m_rotateShip = false;

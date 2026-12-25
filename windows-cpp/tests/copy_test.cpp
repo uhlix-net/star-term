@@ -28,6 +28,14 @@ private slots:
         const auto paused = image();
         QTest::qWait(150);
         QCOMPARE(image(), paused);
+        prefs["uhlix_ship_brightness"] = 100;
+        terminal.applyPreferences(prefs);
+        const auto bright = image();
+        QVERIFY(bright != paused);
+        prefs["uhlix_ship_brightness"] = 1;
+        terminal.applyPreferences(prefs);
+        QVERIFY(image() != bright);
+        prefs.remove("uhlix_ship_brightness");
         prefs["uhlix_show_ship"] = false;
         terminal.applyPreferences(prefs);
         QVERIFY(image() != paused);
