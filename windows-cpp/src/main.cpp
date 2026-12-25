@@ -1,11 +1,8 @@
 #include <QApplication>
-#include <QDialog>
 
 #include "config.h"
 #include "debug.h"
 #include "icons.h"
-#include "licensedialog.h"
-#include "licensing.h"
 #include "mainwindow.h"
 #include "theme.h"
 
@@ -55,22 +52,14 @@ int main(int argc, char *argv[]) {
 
     QApplication app(argc, argv);
     app.setApplicationName("Star Term");
-    app.setApplicationVersion("0.8.0");
+    app.setApplicationVersion(QStringLiteral(STAR_TERM_VERSION));
     app.setOrganizationName("uhlix.net");
 
     // Apply stylesheet (must happen after QApplication, before any pixmaps)
     QJsonObject settings = loadSettings();
-    app.setStyleSheet(getStylesheet(settings.value("theme").toString("dark")));
+    const QString appearance = settings.value("theme").toString("uhlix");
+    app.setStyleSheet(getStylesheet(appearance));
     app.setWindowIcon(Icons::appIcon());
-
-    // License gate
-    LicenseStatus status = getLicenseStatus();
-    if (!status.licensed && status.trialExpired) {
-        LicenseGateDialog gate;
-        if (gate.exec() != QDialog::Accepted) {
-            return 0;
-        }
-    }
 
     // Sizing lives in MainWindow so a restored geometry is not overridden here.
     MainWindow window;

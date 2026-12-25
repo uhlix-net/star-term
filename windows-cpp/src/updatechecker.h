@@ -20,9 +20,10 @@ signals:
 private slots:
     void onReply(QNetworkReply *reply);
 
-private:
+public:
     static int cmpVersion(const QString &a, const QString &b);
 
+private:
     QString                 m_currentVersion;
     QNetworkAccessManager  *m_nam;
 };

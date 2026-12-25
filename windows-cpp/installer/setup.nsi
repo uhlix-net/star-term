@@ -1,6 +1,6 @@
 !define APPNAME "star_term"
 !define DISPLAYNAME "Star Term"
-!define VERSION "0.8.0"
+!define VERSION "0.8.1rc1"
 !define PUBLISHER "uhlix.net"
 ; Use a C++-specific key so we don't collide with the Python edition's "star_term" entry
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\StarTermCpp"
@@ -17,7 +17,7 @@ Var WasRunning
 !define MUI_ICON "app.ico"
 
 Name "${DISPLAYNAME}"
-OutFile "Output\star_term_setup.exe"
+OutFile "Output\star_term_${VERSION}_setup.exe"
 InstallDir "$PROGRAMFILES64\${APPNAME}"
 InstallDirRegKey HKLM "${UNINSTKEY}" "InstallLocation"
 RequestExecutionLevel admin
@@ -71,7 +71,6 @@ Function .onInit
     Pop $0
     StrCmp $0 "0" not_running
 
-  app_running:
     ; Running now, so put it back afterwards — however this installer was started.
     StrCpy $WasRunning "1"
 
@@ -91,7 +90,6 @@ Function .onInit
     Pop $0
     StrCmp $0 "0" not_running
 
-  still_running:
     ; Graceful close failed — force terminate and clean up silently
     nsExec::Exec 'taskkill.exe /F /IM star_term.exe'
     Pop $0
@@ -143,8 +141,9 @@ Section "Application" SecApp
 ; --- Application binary + all runtime files (Qt, plugins, vcpkg DLLs) ---
   ; Packages everything windeployqt + vcpkg staged in build\Release.
   SetOutPath "$INSTDIR"
-  File /r /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
+  File /r /x vc_redist*.exe /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
   File "app.ico"
+  File "..\..\LICENSE"
   File "run_star_term.bat"
 
   ; Uninstaller and registration come first. They used to sit after the shell

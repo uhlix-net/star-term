@@ -5,3 +5,9 @@ session_id.txt
 # file named "<file>:Zone.Identifier" — note the colon, not a dot.
 *:Zone.Identifier
 *.Zone.Identifier
+
+.retired-star-licensing/
+__pycache__/
+*.pem
+windows/installer/Output/
+windows-cpp/installer/*.exe

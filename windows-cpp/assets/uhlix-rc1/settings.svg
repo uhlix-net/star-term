@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxsilver" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#d0d8e1"/>
+<stop offset=".58" stop-color="#bac6d3"/>
+<stop offset="1" stop-color="#9aa4af"/>
+</linearGradient>
+</defs>
+<path fill="url(#pfxsilver)" d="M19.76 8.79L20.07 9.68L22.80 9.90L22.80 14.10L20.07 14.32L19.76 15.21L19.35 16.07L21.12 18.15L18.15 21.12L16.07 19.35L15.21 19.76L14.32 20.07L14.10 22.80L9.90 22.80L9.68 20.07L8.79 19.76L7.93 19.35L5.85 21.12L2.88 18.15L4.65 16.07L4.24 15.21L3.93 14.32L1.20 14.10L1.20 9.90L3.93 9.68L4.24 8.79L4.65 7.93L2.88 5.85L5.85 2.88L7.93 4.65L8.79 4.24L9.68 3.93L9.90 1.20L14.10 1.20L14.32 3.93L15.21 4.24L16.07 4.65L18.15 2.88L21.12 5.85L19.35 7.93Z"/>
+<circle cx="12" cy="12" r="5" fill="#966035"/>
+<circle cx="12" cy="12" r="3.5" fill="#102033"/>
+</svg>

@@ -12,10 +12,9 @@ from PySide6.QtWidgets import (
     QSplitter, QStackedWidget, QTabWidget, QToolBar, QVBoxLayout, QWidget,
 )
 
-from . import __version__, debug, icons, licensing, theme
+from . import __version__, debug, icons, theme
 from .config import load_sessions, load_settings, save_sessions, save_settings
 from .connection_dialog import ConnectionDialog
-from .license_dialog import LicenseDialog, LicenseGateDialog
 from .macros_panel import MacrosPanel
 from .preferences_dialog import PreferencesDialog
 from .remote_browser import RemoteFileBrowser
@@ -156,15 +155,9 @@ class MainWindow(QMainWindow):
         update_history_action = QAction("Update History", self)
         update_history_action.triggered.connect(self.show_update_history_dialog)
 
-        license_action = QAction("License...", self)
-        license_action.triggered.connect(self.show_license_dialog)
-
         help_menu = self.menuBar().addMenu("Help")
         help_menu.addAction(about_action)
         help_menu.addAction(update_history_action)
-        help_menu.addSeparator()
-        help_menu.addAction(license_action)
-
         toolbar = QToolBar("Main Toolbar", self)
         toolbar.setMovable(False)
         toolbar.setIconSize(QSize(24, 24))
@@ -421,10 +414,6 @@ class MainWindow(QMainWindow):
 
         dialog.exec()
 
-    def show_license_dialog(self):
-        dialog = LicenseDialog(self)
-        dialog.exec()
-
     def show_update_history_dialog(self):
         dialog = QDialog(self)
         dialog.setWindowTitle("Update History")
@@ -642,12 +631,6 @@ def main():
     app = QApplication(sys.argv)
     app.setStyleSheet(theme.get_stylesheet(load_settings().get("theme", "dark")))
     app.setWindowIcon(icons.app_icon())
-
-    status = licensing.get_license_status()
-    if not status["licensed"] and status["trial_expired"]:
-        gate = LicenseGateDialog()
-        if gate.exec() != QDialog.Accepted:
-            sys.exit(0)
 
     window = MainWindow()
     window.resize(1200, 800)

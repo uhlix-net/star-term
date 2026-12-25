@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<defs>
+<linearGradient id="pfxsilver" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#d0d8e1"/>
+<stop offset=".58" stop-color="#bac6d3"/>
+<stop offset="1" stop-color="#9aa4af"/>
+</linearGradient>
+<linearGradient id="pfxblue" x1="0" y1="0" x2=".3" y2="1">
+<stop offset="0" stop-color="#a0b8cd"/>
+<stop offset=".58" stop-color="#7397b5"/>
+<stop offset="1" stop-color="#5f7d96"/>
+</linearGradient>
+</defs>
+<path fill="url(#pfxsilver)" d="M3 4Q3 1 6 1H14L21 8V20Q21 23 18 23H6Q3 23 3 20Z"/>
+<path fill="url(#pfxblue)" d="M14 1V6Q14 8 16 8H21Z"/>
+</svg>

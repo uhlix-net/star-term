@@ -11,9 +11,9 @@
 
 - **App**: `star_term` — a Qt6 Widgets SSH terminal client ("Star Term C++ Edition")
 - **Repo path**: `U:\home\huhl\git-repos\star-term\windows-cpp` (U: is a mapped network drive, volume serial 0000-0000)
-- **Sources**: `src\` (main.cpp, config.cpp, debug.cpp, theme.cpp, icons.cpp, licensing.cpp,
+- **Sources**: `src\` (main.cpp, config.cpp, debug.cpp, theme.cpp, icons.cpp,
   vt100.cpp, terminalwidget.cpp, sshsession.cpp, sessionpane.cpp, sidebar.cpp/.h,
-  remotebrowser.cpp, connectiondialog.cpp, preferencesdialog.cpp, licensedialog.cpp,
+  remotebrowser.cpp, connectiondialog.cpp, preferencesdialog.cpp,
   macrospanel.cpp, mainwindow.cpp, statusbar.cpp)
 - **Installer**: `installer\` (setup.nsi for NSIS, app.rc, app.ico, run_star_term.bat)
 - **Dependencies**: Qt6 (Widgets/Gui/Core/Network), libssh2 + OpenSSL + zlib via **vcpkg manifest mode** (vcpkg.json in project root)

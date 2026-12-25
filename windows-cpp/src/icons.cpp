@@ -41,6 +41,14 @@ static QIcon makeIcon(const char *key, int size, DrawFn draw) {
         cleanupRegistered = true;
     }
 
+    // The same artwork is used across all appearances, including existing
+    // Light and Dark profiles. Check actual rendering before falling back.
+    QIcon artwork(QString(":/uhlix/%1.svg").arg(key));
+    if (!artwork.pixmap(size, size).isNull()) {
+        s_iconCache.insert(cacheKey, artwork);
+        return artwork;
+    }
+
     QIcon icon;
     for (int scale : {1, 2, 3}) {
         const int px = size * scale;
@@ -153,7 +161,8 @@ QIcon Icons::terminalIcon(int size) {
 // app_icon  — loaded from bundled PNG resource
 // -----------------------------------------------------------------------
 QIcon Icons::appIcon() {
-    return QIcon(":/icon.png");
+    QIcon icon(":/uhlix/app.svg");
+    return icon.pixmap(32, 32).isNull() ? QIcon(":/icon.png") : icon;
 }
 
 // -----------------------------------------------------------------------
@@ -178,7 +187,7 @@ QIcon Icons::folderIcon(int size) {
 }
 
 QIcon Icons::directoryIcon(int size) {
-    return folderIcon(size);
+    return makeIcon("directory", size, drawFolder);
 }
 
 // -----------------------------------------------------------------------
@@ -260,7 +269,7 @@ QIcon Icons::refreshIcon(int size) {
 }
 
 QIcon Icons::sessionsIcon(int size) {
-    return terminalIcon(size);
+    return makeIcon("sessions", size, drawTerminal);
 }
 
 // -----------------------------------------------------------------------

@@ -22,7 +22,7 @@ Demo data: made-up servers and folders.
   - Qt **6.5.3 will not compile** under the v145 toolset: its `qvarlengtharray.h` uses
     `stdext::checked_array_iterator`, removed from the modern MSVC STL. Use 6.5.4+ / 6.9.x.
 - **libssh2** — SSH connectivity (via vcpkg)
-- **OpenSSL 3.x** — Ed25519 license verification + libssh2 backend (via vcpkg)
+- **OpenSSL 3.x** — libssh2 backend (via vcpkg)
 - **zlib** — via vcpkg (builds as `z.dll` here, *not* `zlib1.dll`)
 - **CMake 4.2+** — the `Visual Studio 18 2026` generator name was added in 4.2
 - **vcpkg** — dependency manager, used in **manifest mode** (`vcpkg.json`)
@@ -111,14 +111,24 @@ Copy the **release** vcpkg DLLs, not the ones under `debug\bin`. This is where
 
 `build\Release\` is then self-contained and runnable.
 
+## Signing a release candidate
+
+Use the existing Windows build directory for 0.8.1rc1. Run
+`cmake --build build --config Release --target star_term` from `windows-cpp`.
+CMake stages the matching MSVC runtime DLLs with the Release executable.
+Sign and verify `build\Release\star_term.exe` before running NSIS. Any relink
+replaces that signed file. After packaging, sign and verify the versioned setup
+executable separately. The unversioned setup file may belong to an older release.
+
 ## Build the NSIS Installer
 
 `setup.nsi` sweeps the tested build output recursively — it does **not** read loose
 DLLs from `installer\`, so there is nothing to stage by hand:
 
 ```nsis
-File /r /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
+File /r /x vc_redist*.exe /x *.pdb /x *.lib /x *.exp "..\build\Release\*.*"
 File "app.ico"
+File "..\..\LICENSE"
 File "run_star_term.bat"
 ```
 
@@ -129,7 +139,7 @@ cd installer
 "C:\Program Files (x86)\NSIS\makensis.exe" setup.nsi
 ```
 
-Output: `installer\Output\star_term_setup.exe`
+The RC installer is `installer\Output\star_term_0.8.1rc1_setup.exe`.
 
 - The `Output\` directory must already exist — NSIS will not create it.
 - Treat any **warning 7010 "no files found" as a packaging bug**, not a warning.
@@ -157,10 +167,35 @@ The C++ edition reads and writes the same settings files as the Python edition:
 
 Sessions and settings saved by the Python edition carry over automatically.
 
-## License Key
+## Uhlix terminal background
 
-Uses the same Ed25519 public key and key format as the Python edition.
-Public key: `4d055cd85dfd9c1849759c3c596b65ad99b1aee31103c6c43ea5bc98537697e6`
+Uhlix is the default for new profiles. Existing profiles can choose
+**Settings → Preferences → Application theme → Uhlix** above the tabs to enable
+the navy and apricot theme. The Star Term ship rotates slowly behind SSH
+and WSL text. On **General**, clear **Rotate ship** to hold its current angle, or clear
+**Show ship in terminal background** to remove it. Adjust **Ship brightness**
+from 1% to 100% (default 35%) while the ship is visible, even when paused.
+Open terminals preview the changes. Click **OK** to save or **Cancel** to revert.
 
-Trial tracking uses the Windows registry (`HKCU\Software\StarTerm`) on Windows,
-falling back to a JSON file on other platforms.
+All three appearances use the filled icons. Choosing **Uhlix** in
+**Terminal → Terminal colors** selects the Uhlix application theme too.
+The other terminal palettes affect ANSI colors independently.
+
+The settings persist across launches. Hidden tabs
+stop animating. Light and Dark never display the ship. The terminal color
+scheme under **Terminal** still controls ANSI colors.
+
+## Copying terminal text
+
+In **Settings → Preferences → Terminal → Copy selection**, choose **Press Ctrl+C**
+(default) or **Automatically on selection**.
+
+- **Press Ctrl+C:** select, press Ctrl+C to copy and Ctrl+V to paste. With no
+  selection, Ctrl+C goes to the terminal. Right-click shows Copy and Paste.
+- **Automatically on selection:** selecting with the left button copies on
+  release, and right-click pastes. Ctrl+C and Ctrl+V go to the terminal.
+
+## License
+
+Star Term is licensed under the [Apache License, Version 2.0](../LICENSE).
+Third-party components retain their own licenses.
