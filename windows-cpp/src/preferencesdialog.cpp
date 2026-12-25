@@ -34,22 +34,21 @@ PreferencesDialog::PreferencesDialog(
 {
     setWindowTitle("Preferences");
 
-    auto *appearance = new QFormLayout;
-    m_themeCombo = new QComboBox;
-    m_themeCombo->setObjectName("applicationTheme");
-    m_themeCombo->addItems({"Uhlix", "Light", "Dark"});
-    m_themeCombo->setCurrentText(themeName == "uhlix" ? "Uhlix" :
-                                 themeName == "light" ? "Light" : "Dark");
-    appearance->addRow("Application theme:", m_themeCombo);
-
     QTabWidget *tabs = new QTabWidget;
-    tabs->addTab(buildGeneralTab(),                                         "General");
-    tabs->addTab(buildTerminalTab(fontFamily, fontSize, cursorStyle, colorTheme),    "Terminal");
+    QWidget *terminalTab = buildTerminalTab(fontFamily, fontSize, cursorStyle,
+                                            effectiveTheme(themeName, colorTheme));
+    tabs->addTab(buildGeneralTab(), "General");
+    tabs->addTab(terminalTab,       "Terminal");
+    tabs->addTab(buildShipTab(),    "Ship");
+    tabs->addTab(buildSSHTab(),     "SSH Key");
+
     connect(m_shipBrightness, &QSlider::valueChanged, this, &PreferencesDialog::shipPreviewRequested);
     connect(m_showShip, &QCheckBox::toggled, this, &PreferencesDialog::shipPreviewRequested);
     connect(m_rotateShip, &QCheckBox::toggled, this, &PreferencesDialog::shipPreviewRequested);
-    connect(m_themeCombo, &QComboBox::currentTextChanged, this, &PreferencesDialog::shipPreviewRequested);
-    tabs->addTab(buildSSHTab(),                                                      "SSH Key");
+    connect(m_themeCombo, &QComboBox::currentTextChanged, this, [this](const QString &name) {
+        emit colorThemePreviewRequested(name);
+        emit shipPreviewRequested();
+    });
 
     QDialogButtonBox *buttons = new QDialogButtonBox(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
@@ -57,16 +56,19 @@ PreferencesDialog::PreferencesDialog(
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->addLayout(appearance);
     layout->addWidget(tabs);
     layout->addWidget(buttons);
 }
 
 // -----------------------------------------------------------------------
-QWidget *PreferencesDialog::buildGeneralTab() {
+QWidget *PreferencesDialog::buildShipTab() {
     QWidget *w = new QWidget;
 
     QJsonObject settings = loadSettings();
+    auto *notice = new QLabel("These options are only available when the Uhlix theme "
+                              "is active. Choose it under Terminal > Theme.");
+    notice->setObjectName("shipNotice");
+    notice->setWordWrap(true);
     m_showShip = new QCheckBox("Show ship in terminal background");
     m_rotateShip = new QCheckBox("Rotate ship");
     m_showShip->setChecked(settings.value("uhlix_show_ship").toBool(true));
@@ -89,17 +91,31 @@ QWidget *PreferencesDialog::buildGeneralTab() {
     row->addWidget(label);
     row->addWidget(m_shipBrightness, 1);
     row->addWidget(percent);
-    auto updateShipControls = [this, brightnessRow] {
+    auto updateShipControls = [this, notice, brightnessRow] {
         const bool uhlix = m_themeCombo->currentText() == "Uhlix";
-        m_showShip->setVisible(uhlix);
-        m_rotateShip->setVisible(uhlix);
-        brightnessRow->setVisible(uhlix);
-        brightnessRow->setEnabled(m_showShip->isChecked());
-        m_rotateShip->setEnabled(m_showShip->isChecked());
+        const bool shown = uhlix && m_showShip->isChecked();
+        notice->setVisible(!uhlix);
+        m_showShip->setEnabled(uhlix);
+        brightnessRow->setEnabled(shown);
+        m_rotateShip->setEnabled(shown);
     };
     connect(m_themeCombo, &QComboBox::currentTextChanged, this, updateShipControls);
     connect(m_showShip, &QCheckBox::toggled, this, updateShipControls);
 
+    QFormLayout *form = new QFormLayout(w);
+    form->addRow(notice);
+    form->addRow(m_showShip);
+    form->addRow(m_rotateShip);
+    form->addRow(brightnessRow);
+    updateShipControls();
+    return w;
+}
+
+// -----------------------------------------------------------------------
+QWidget *PreferencesDialog::buildGeneralTab() {
+    QWidget *w = new QWidget;
+
+    QJsonObject settings = loadSettings();
     m_debugCheck = new QCheckBox("Enable debug logging");
     m_debugCheck->setChecked(settings.value("debug").toBool(false));
 
@@ -112,10 +128,6 @@ QWidget *PreferencesDialog::buildGeneralTab() {
     debugNote->setWordWrap(true);
 
     QFormLayout *form = new QFormLayout(w);
-    form->addRow(m_showShip);
-    form->addRow(m_rotateShip);
-    form->addRow(brightnessRow);
-    updateShipControls();
     form->addRow(m_debugCheck);
     form->addRow(debugNote);
     return w;
@@ -123,7 +135,7 @@ QWidget *PreferencesDialog::buildGeneralTab() {
 
 QJsonObject PreferencesDialog::getGeneralSettings() const {
     QJsonObject s;
-    s["theme"] = m_themeCombo->currentText().toLower();
+    s["theme"] = appearanceFor(m_themeCombo->currentText());
     s["uhlix_show_ship"] = m_showShip->isChecked();
     s["uhlix_ship_brightness"] = m_shipBrightness->value();
     s["uhlix_rotate_ship"] = m_rotateShip->isChecked();
@@ -204,26 +216,17 @@ QWidget *PreferencesDialog::buildTerminalTab(
     m_copyCombo->addItem("Automatically on selection", true);
     m_copyCombo->setCurrentIndex(loadSettings().value("copy_on_select").toBool() ? 1 : 0);
 
-    m_colorThemeCombo = new QComboBox;
-    m_colorThemeCombo->setObjectName("terminalColors");
-    m_colorThemeCombo->addItems(availableThemeNames());
-    m_colorThemeCombo->setCurrentText(colorTheme);
-    connect(m_colorThemeCombo, &QComboBox::currentTextChanged, this, [this](const QString &name) {
-        if (name == "Uhlix") m_themeCombo->setCurrentText("Uhlix");
-        emit colorThemePreviewRequested(name);
-    });
+    m_themeCombo = new QComboBox;
+    m_themeCombo->setObjectName("theme");
+    m_themeCombo->addItems(availableThemeNames());
+    m_themeCombo->setCurrentText(colorTheme);
 
     QFormLayout *form = new QFormLayout(w);
+    form->addRow("Theme:",        m_themeCombo);
     form->addRow("Font:",         m_fontCombo);
     form->addRow("Size:",         m_sizeCombo);
     form->addRow("Cursor style:", m_cursorCombo);
     form->addRow("Copy selection:", m_copyCombo);
-    form->addRow("Terminal colors:", m_colorThemeCombo);
-    auto *hint = new QLabel("Uhlix also selects the Uhlix application theme. "
-                            "Other palettes change only terminal colors.");
-    hint->setWordWrap(true);
-    hint->setObjectName("mutedNote");
-    form->addRow(hint);
     return w;
 }
 
@@ -237,7 +240,7 @@ QJsonObject PreferencesDialog::getTerminalSettings() const {
     s["font_size"]    = sz;
     s["cursor_style"] = m_cursorCombo->currentText().toLower();
     s["copy_on_select"] = m_copyCombo->currentData().toBool();
-    s["color_theme"]  = m_colorThemeCombo->currentText();
+    s["color_theme"]  = m_themeCombo->currentText();
     return s;
 }
 

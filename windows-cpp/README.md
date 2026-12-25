@@ -111,9 +111,9 @@ Copy the **release** vcpkg DLLs, not the ones under `debug\bin`. This is where
 
 `build\Release\` is then self-contained and runnable.
 
-## Signing a release candidate
+## Signing a release
 
-Use the existing Windows build directory for 0.8.1rc1. Run
+Use the existing Windows build directory for 0.8.1. Run
 `cmake --build build --config Release --target star_term` from `windows-cpp`.
 CMake stages the matching MSVC runtime DLLs with the Release executable.
 Sign and verify `build\Release\star_term.exe` before running NSIS. Any relink
@@ -139,7 +139,7 @@ cd installer
 "C:\Program Files (x86)\NSIS\makensis.exe" setup.nsi
 ```
 
-The RC installer is `installer\Output\star_term_0.8.1rc1_setup.exe`.
+The installer is `installer\Output\star_term_0.8.1_setup.exe`.
 
 - The `Output\` directory must already exist — NSIS will not create it.
 - Treat any **warning 7010 "no files found" as a packaging bug**, not a warning.
@@ -169,21 +169,14 @@ Sessions and settings saved by the Python edition carry over automatically.
 
 ## Uhlix terminal background
 
-Uhlix is the default for new profiles. Existing profiles can choose
-**Settings → Preferences → Application theme → Uhlix** above the tabs to enable
-the navy and apricot theme. The Star Term ship rotates slowly behind SSH
-and WSL text. On **General**, clear **Rotate ship** to hold its current angle, or clear
-**Show ship in terminal background** to remove it. Adjust **Ship brightness**
-from 1% to 100% (default 35%) while the ship is visible, even when paused.
-Open terminals preview the changes. Click **OK** to save or **Cancel** to revert.
+Choose a theme under **Settings → Preferences → Terminal → Theme**. It colors both
+the window and the terminal. **Uhlix** is the default for new profiles.
 
-All three appearances use the filled icons. Choosing **Uhlix** in
-**Terminal → Terminal colors** selects the Uhlix application theme too.
-The other terminal palettes affect ANSI colors independently.
-
-The settings persist across launches. Hidden tabs
-stop animating. Light and Dark never display the ship. The terminal color
-scheme under **Terminal** still controls ANSI colors.
+With Uhlix active, the Star Term ship rotates slowly behind SSH and WSL text. On the
+**Ship** tab, clear **Rotate ship** to hold its angle, clear **Show ship in terminal
+background** to remove it, or adjust **Ship brightness** from 1% to 100% (default
+35%). The tab is disabled for other themes. Open terminals preview the changes.
+Click **OK** to save or **Cancel** to revert. Hidden tabs stop animating.
 
 ## Copying terminal text
 

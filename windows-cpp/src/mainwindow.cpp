@@ -63,9 +63,11 @@
 
 static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.1rc1
+static const QString UPDATE_HISTORY = R"(Version 0.8.1
 
-- New Uhlix appearance with filled icons and a rotating ship. Adjust brightness, pause or hide it in Preferences > General.
+- New Uhlix appearance with filled icons and a rotating ship. Adjust brightness, pause or hide it in Preferences > Ship.
+- One Theme list under Preferences > Terminal now colors both the window and the terminal. It replaces Application theme and Terminal colors.
+- Ship options moved to their own Preferences > Ship tab.
 - Choose Ctrl+C or automatic copy on selection in Preferences > Terminal.
 - With Ctrl+C selected, Ctrl+V pastes. With automatic copy, right-click pastes.
 - Star Term is now Apache 2.0 licensed. No activation or trial is required.
@@ -328,7 +330,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     // Apply saved color theme before showing
     {
         QJsonObject s = loadSettings();
-        setColorTheme(s.value("color_theme").toString("Default"));
+        setColorTheme(s.value("color_theme").toString("Dark"));
     }
 
     // --- Main toolbar ---
@@ -1031,7 +1033,7 @@ void MainWindow::showError(const QString &message) {
 // -----------------------------------------------------------------------
 void MainWindow::openPreferencesDialog() {
     QJsonObject settings = loadSettings();
-    QString prevColorTheme = settings.value("color_theme").toString("Default");
+    QString prevColorTheme = settings.value("color_theme").toString("Dark");
 
     PreferencesDialog dlg(
         this,
@@ -1059,7 +1061,7 @@ void MainWindow::openPreferencesDialog() {
 
     if (dlg.exec()) {
         QJsonObject newTermSettings = dlg.getTerminalSettings();
-        setColorTheme(newTermSettings["color_theme"].toString("Default"));
+        setColorTheme(newTermSettings["color_theme"].toString("Dark"));
         for (SessionPane *pane : m_panes) {
             pane->applySettings(
                 newTermSettings["font_family"].toString(),

@@ -16,13 +16,6 @@ struct TerminalColorTheme {
 
 inline QList<TerminalColorTheme> builtinTerminalThemes() {
     return {
-        {"Default", "#AAAAAA", "#000000", {
-            {"black","#000000"},{"red","#AA0000"},{"green","#00AA00"},{"yellow","#AA5500"},
-            {"brown","#AA5500"},{"blue","#0000AA"},{"magenta","#AA00AA"},{"cyan","#00AAAA"},
-            {"white","#AAAAAA"},{"brightblack","#555555"},{"brightred","#FF5555"},
-            {"brightgreen","#55FF55"},{"brightyellow","#FFFF55"},{"brightbrown","#FFFF55"},
-            {"brightblue","#5555FF"},{"brightmagenta","#FF55FF"},{"brightcyan","#55FFFF"},
-            {"brightwhite","#FFFFFF"}}},
         {"Uhlix", "#f3f6f9", "#0b111b", {
             {"black","#101925"},{"red","#ff8984"},{"green","#6fdbba"},{"yellow","#ffb173"},
             {"brown","#e88b4c"},{"blue","#8dc5ff"},{"magenta","#c2a9ff"},{"cyan","#64daee"},
@@ -30,6 +23,20 @@ inline QList<TerminalColorTheme> builtinTerminalThemes() {
             {"brightgreen","#91efd1"},{"brightyellow","#ffd0a8"},{"brightbrown","#ffc08d"},
             {"brightblue","#b3d9ff"},{"brightmagenta","#ddcaff"},{"brightcyan","#91efff"},
             {"brightwhite","#f3f6f9"}}},
+        {"Dark", "#AAAAAA", "#000000", {
+            {"black","#000000"},{"red","#AA0000"},{"green","#00AA00"},{"yellow","#AA5500"},
+            {"brown","#AA5500"},{"blue","#0000AA"},{"magenta","#AA00AA"},{"cyan","#00AAAA"},
+            {"white","#AAAAAA"},{"brightblack","#555555"},{"brightred","#FF5555"},
+            {"brightgreen","#55FF55"},{"brightyellow","#FFFF55"},{"brightbrown","#FFFF55"},
+            {"brightblue","#5555FF"},{"brightmagenta","#FF55FF"},{"brightcyan","#55FFFF"},
+            {"brightwhite","#FFFFFF"}}},
+        {"Light", "#1F2328", "#FFFFFF", {
+            {"black","#24292F"},{"red","#CF222E"},{"green","#116329"},{"yellow","#7D4E00"},
+            {"brown","#7D4E00"},{"blue","#0969DA"},{"magenta","#8250DF"},{"cyan","#1B7C83"},
+            {"white","#6E7781"},{"brightblack","#57606A"},{"brightred","#A40E26"},
+            {"brightgreen","#1A7F37"},{"brightyellow","#633C01"},{"brightbrown","#633C01"},
+            {"brightblue","#218BFF"},{"brightmagenta","#A475F9"},{"brightcyan","#3192AA"},
+            {"brightwhite","#8C959F"}}},
         {"Solarized Dark", "#839496", "#002B36", {
             {"black","#073642"},{"red","#DC322F"},{"green","#859900"},{"yellow","#B58900"},
             {"brown","#B58900"},{"blue","#268BD2"},{"magenta","#D33682"},{"cyan","#2AA198"},
@@ -99,7 +106,7 @@ inline QList<TerminalColorTheme> builtinTerminalThemes() {
 // -----------------------------------------------------------------------
 // Active (mutable) global palette — updated by setColorTheme()
 // -----------------------------------------------------------------------
-inline QString activeTerminalTheme = "Default";
+inline QString activeTerminalTheme = "Dark";
 inline QString DEFAULT_FG = "#AAAAAA";
 inline QString DEFAULT_BG = "#000000";
 inline QMap<QString,QString> g_termPalette = {
@@ -111,7 +118,9 @@ inline QMap<QString,QString> g_termPalette = {
     {"brightwhite","#FFFFFF"}
 };
 
-inline void setColorTheme(const QString &name) {
+inline void setColorTheme(const QString &requested) {
+    // "Default" is what 0.8.0 and earlier saved for the black palette.
+    const QString name = requested == "Default" ? QStringLiteral("Dark") : requested;
     for (const TerminalColorTheme &t : builtinTerminalThemes()) {
         if (t.name == name) {
             activeTerminalTheme = name;
@@ -128,6 +137,21 @@ inline QStringList availableThemeNames() {
     for (const TerminalColorTheme &t : builtinTerminalThemes())
         names << t.name;
     return names;
+}
+
+// Window appearance ("uhlix", "light" or "dark") that goes with a theme.
+inline QString appearanceFor(const QString &theme) {
+    if (theme == "Uhlix") return "uhlix";
+    return (theme == "Light" || theme == "Solarized Light") ? "light" : "dark";
+}
+
+// Theme name for saved settings. Older versions saved the window appearance
+// and the terminal palette separately.
+inline QString effectiveTheme(const QString &appearance, const QString &colorTheme) {
+    if (appearance == "uhlix") return "Uhlix";
+    if (colorTheme != "Uhlix" && availableThemeNames().contains(colorTheme))
+        return colorTheme;
+    return appearance == "light" ? "Light" : "Dark";
 }
 
 // -----------------------------------------------------------------------
