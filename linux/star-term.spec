@@ -53,6 +53,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/star-term.desktop
 %{_datadir}/icons/hicolor/512x512/apps/star-term.png
 
 %changelog
+* Sat Dec 26 2026 Hank Uhl - 0.8.2-1
+- Release 0.8.2
+
 * Sat Dec 26 2026 Hank Uhl - 0.8.2~rc4-0.1
 - Move the Theme list to the General tab
 

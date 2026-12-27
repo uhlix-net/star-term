@@ -71,16 +71,19 @@
 
 static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.2rc4
+static const QString UPDATE_HISTORY = R"(Version 0.8.2
 
-- The Theme list moved to the top of the Preferences > General tab.
-- The Light theme's terminal now uses the Campbell colors. The window stays light.
-- Starting an AI assistant, SSH or an interactive prompt such as Python now
-  clears the window first. Earlier output stays in the scroll history.
-- Icons now use a color scheme matched to each theme. The Uhlix theme is unchanged.
-- The Light theme is a softer gray.
+- Star Term now runs on Linux, with RPMs for RHEL, Rocky and AlmaLinux 9 and 10.
+- Icons use a color scheme matched to each theme. The Uhlix theme is unchanged.
+- The Light theme is a softer gray, with the Campbell colors in the terminal.
+- The Theme list is now the first item on the Preferences > General tab.
 - Fixed old text showing through when terminal programs start or exit.
 - Full-screen programs now restore the previous screen when they close.
+- In bash on WSL and in local Linux tabs, starting an AI assistant, SSH or an
+  interactive prompt clears the window first. Earlier output stays in the
+  scroll history.
+- A key passphrase typed for a one-off File > Connect is no longer saved
+  unless the connection is saved to Sessions.
 
 Version 0.8.1
 
