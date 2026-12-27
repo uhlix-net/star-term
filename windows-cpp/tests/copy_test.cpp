@@ -41,6 +41,10 @@ private slots:
         auto *theme = dialog.findChild<QComboBox *>("theme");
         auto *notice = dialog.findChild<QLabel *>("shipNotice");
         QVERIFY(tabs && theme && notice);
+        QVERIFY(tabs->widget(0)->isAncestorOf(theme));
+        QVERIFY(!tabs->widget(1)->isAncestorOf(theme));
+        tabs->setCurrentIndex(0);
+        dialog.grab().save(shots + "/general.png");
         QCOMPARE(tabs->tabText(2), QString("Ship"));
         QCOMPARE(theme->currentText(), QString("Light"));
         auto *ship = tabs->widget(2)->findChild<QCheckBox *>();
