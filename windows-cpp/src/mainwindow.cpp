@@ -71,7 +71,14 @@
 
 static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.2
+static const QString UPDATE_HISTORY = R"(Version 0.8.3
+
+- Fixed the side panel getting stuck wide during file transfers.
+- On Linux, Remote Desktop now opens inside its tab, as on Windows.
+- On Linux, Remote Desktop falls back to NTLM when Kerberos refuses the
+  server name, and a failed session shows the FreeRDP error.
+
+Version 0.8.2
 
 - Star Term now runs on Linux, with RPMs for RHEL, Rocky and AlmaLinux 9 and 10.
 - Icons use a color scheme matched to each theme. The Uhlix theme is unchanged.

@@ -672,6 +672,9 @@ RemoteFileBrowser::RemoteFileBrowser(QWidget *parent) : QWidget(parent) {
 
     m_statusLabel = new QLabel;
     m_statusLabel->setStyleSheet("color: #8a8a8a;");
+    // Transfer and error messages carry file names. Ignore their width, or a long
+    // one widens the whole left panel and the splitter cannot be dragged back.
+    m_statusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
     // A checkbox rather than a toggle button: as a button its on/off state was
     // only conveyed by colour, which is ambiguous unless you already know which

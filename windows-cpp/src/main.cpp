@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QStandardPaths>
 
 #include "colors.h"
 #include "config.h"
@@ -52,7 +53,20 @@ int main(int argc, char *argv[]) {
     // Install terminate handler for crash logging
     g_prevTerminate = std::set_terminate(terminateHandler);
 
+#ifdef Q_OS_LINUX
+    // RDP embeds FreeRDP's window in a tab, which only X11 allows. On Wayland
+    // that means running the app through Xwayland.
+    const bool forceX11 = !qEnvironmentVariableIsSet("QT_QPA_PLATFORM")
+        && !qEnvironmentVariableIsEmpty("DISPLAY")
+        && !QStandardPaths::findExecutable("xfreerdp").isEmpty();
+    if (forceX11) qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
+
     QApplication app(argc, argv);
+#ifdef Q_OS_LINUX
+    // Not for the programs started from a shell tab.
+    if (forceX11) qunsetenv("QT_QPA_PLATFORM");
+#endif
     app.setApplicationName("Star Term");
     app.setApplicationVersion(QStringLiteral(STAR_TERM_VERSION));
     app.setOrganizationName("uhlix.net");

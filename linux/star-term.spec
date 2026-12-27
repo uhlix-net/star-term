@@ -11,6 +11,7 @@ BuildRequires:  gcc-c++
 BuildRequires:  desktop-file-utils
 BuildRequires:  pkgconfig(libssh2)
 BuildRequires:  pkgconfig(libsecret-1)
+BuildRequires:  pkgconfig(xcb)
 BuildRequires:  openssl-devel
 BuildRequires:  qt6-qtbase-devel >= 6.5
 
@@ -53,6 +54,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/star-term.desktop
 %{_datadir}/icons/hicolor/512x512/apps/star-term.png
 
 %changelog
+* Sun Dec 27 2026 Hank Uhl - 0.8.3~rc1-0.1
+- Fix the side panel sticking wide during file transfers
+- Show the FreeRDP error when a Remote Desktop session fails
+- Retry Remote Desktop with NTLM when Kerberos refuses the server name
+- Show Remote Desktop sessions inside their tab
+
 * Sat Dec 26 2026 Hank Uhl - 0.8.2-1
 - Release 0.8.2
 

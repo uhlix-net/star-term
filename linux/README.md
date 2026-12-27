@@ -20,7 +20,7 @@ CodeReady Builder repository differently):
 
 | Feature | Linux |
 |---|---|
-| RDP | Opens in a FreeRDP (`xfreerdp`) window; no remote stats in the status bar |
+| RDP | FreeRDP (`xfreerdp`) inside the session tab, so the app runs through Xwayland on Wayland; no remote stats in the status bar |
 | WSL sessions | Replaced by File > New Local Shell |
 | Saved key passphrases | Desktop keyring (Secret Service) |
 | Updates | The app opens the release page; install the new RPM with `dnf` |
