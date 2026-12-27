@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/release-0.8.1.png" alt="Star Term 0.8.1" width="100%">
+  <img src="docs/release-0.8.2.png" alt="Star Term 0.8.2" width="100%">
 </p>
 
 # Star Term
 
-A native C++/Qt6 SSH, RDP and WSL terminal for Windows.
+A native C++/Qt6 SSH, RDP and WSL terminal for Windows, also packaged for Linux (RHEL, Rocky and AlmaLinux 9 and 10).
 
 **[Download the latest release](https://github.com/uhlix-net/star-term/releases/latest)**
 
@@ -29,9 +29,13 @@ A native C++/Qt6 SSH, RDP and WSL terminal for Windows.
 - The application, installer and uninstaller are **digitally signed**.
 - Open source under **Apache 2.0**. No activation and no trial.
 
+## Linux
+
+See [linux/README.md](linux/README.md) for installing the RPMs and how the Linux version differs. The RPMs are not signed.
+
 ## Building
 
-See [windows-cpp/README.md](windows-cpp/README.md).
+See [windows-cpp/README.md](windows-cpp/README.md) and [linux/README.md](linux/README.md).
 
 ## License
 

@@ -113,7 +113,7 @@ Copy the **release** vcpkg DLLs, not the ones under `debug\bin`. This is where
 
 ## Signing a release
 
-Use the existing Windows build directory for 0.8.1. Run
+Use the existing Windows build directory for 0.8.2. Run
 `cmake --build build --config Release --target star_term` from `windows-cpp`.
 CMake stages the matching MSVC runtime DLLs with the Release executable.
 Sign and verify `build\Release\star_term.exe` before running NSIS. Any relink
@@ -139,7 +139,7 @@ cd installer
 "C:\Program Files (x86)\NSIS\makensis.exe" setup.nsi
 ```
 
-The installer is `installer\Output\star_term_0.8.1_setup.exe`.
+The installer is `installer\Output\star_term_0.8.2_setup.exe`.
 
 - The `Output\` directory must already exist — NSIS will not create it.
 - Treat any **warning 7010 "no files found" as a packaging bug**, not a warning.
