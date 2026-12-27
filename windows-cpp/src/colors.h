@@ -30,13 +30,13 @@ inline QList<TerminalColorTheme> builtinTerminalThemes() {
             {"brightgreen","#55FF55"},{"brightyellow","#FFFF55"},{"brightbrown","#FFFF55"},
             {"brightblue","#5555FF"},{"brightmagenta","#FF55FF"},{"brightcyan","#55FFFF"},
             {"brightwhite","#FFFFFF"}}},
-        {"Light", "#1F2328", "#FFFFFF", {
-            {"black","#24292F"},{"red","#CF222E"},{"green","#116329"},{"yellow","#7D4E00"},
-            {"brown","#7D4E00"},{"blue","#0969DA"},{"magenta","#8250DF"},{"cyan","#1B7C83"},
-            {"white","#6E7781"},{"brightblack","#57606A"},{"brightred","#A40E26"},
-            {"brightgreen","#1A7F37"},{"brightyellow","#633C01"},{"brightbrown","#633C01"},
-            {"brightblue","#218BFF"},{"brightmagenta","#A475F9"},{"brightcyan","#3192AA"},
-            {"brightwhite","#8C959F"}}},
+        {"Light", "#CCCCCC", "#0C0C0C", {
+            {"black","#0C0C0C"},{"red","#C50F1F"},{"green","#13A10E"},{"yellow","#C19C00"},
+            {"brown","#C19C00"},{"blue","#0037DA"},{"magenta","#881798"},{"cyan","#3A96DD"},
+            {"white","#CCCCCC"},{"brightblack","#767676"},{"brightred","#E74856"},
+            {"brightgreen","#16C60C"},{"brightyellow","#F9F1A5"},{"brightbrown","#F9F1A5"},
+            {"brightblue","#3B78FF"},{"brightmagenta","#B4009E"},{"brightcyan","#61D6D6"},
+            {"brightwhite","#F2F2F2"}}},
         {"Solarized Dark", "#839496", "#002B36", {
             {"black","#073642"},{"red","#DC322F"},{"green","#859900"},{"yellow","#B58900"},
             {"brown","#B58900"},{"blue","#268BD2"},{"magenta","#D33682"},{"cyan","#2AA198"},

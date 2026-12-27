@@ -1,4 +1,5 @@
 #include "icons.h"
+#include "icontheme.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -43,7 +44,7 @@ static QIcon makeIcon(const char *key, int size, DrawFn draw) {
 
     // The same artwork is used across all appearances, including existing
     // Light and Dark profiles. Check actual rendering before falling back.
-    QIcon artwork(QString(":/uhlix/%1.svg").arg(key));
+    QIcon artwork = themedIcon(QString(":/uhlix/%1.svg").arg(key));
     if (!artwork.pixmap(size, size).isNull()) {
         s_iconCache.insert(cacheKey, artwork);
         return artwork;
@@ -161,7 +162,7 @@ QIcon Icons::terminalIcon(int size) {
 // app_icon  — loaded from bundled PNG resource
 // -----------------------------------------------------------------------
 QIcon Icons::appIcon() {
-    QIcon icon(":/uhlix/app.svg");
+    QIcon icon = themedIcon(":/uhlix/app.svg");
     return icon.pixmap(32, 32).isNull() ? QIcon(":/icon.png") : icon;
 }
 

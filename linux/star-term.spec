@@ -53,5 +53,14 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/star-term.desktop
 %{_datadir}/icons/hicolor/512x512/apps/star-term.png
 
 %changelog
+* Sat Dec 26 2026 Hank Uhl - 0.8.2~rc3-0.1
+- Light theme terminal uses the Campbell colors
+
+* Sat Dec 26 2026 Hank Uhl - 0.8.2~rc2-0.1
+- Blank the window when a new interactive session starts
+
+* Sat Dec 26 2026 Hank Uhl - 0.8.2~rc1-0.1
+- Themed icons, softer Light theme, terminal redraw fixes
+
 * Fri Dec 25 2026 Hank Uhl - 0.8.1-0.1
 - First Linux package, for EL 9 and EL 10

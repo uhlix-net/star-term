@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 # Build the Star Term RPMs in clean AlmaLinux containers (needs podman).
 # Usage: linux/build-rpm.sh [EL version ...]     default: 9 10
-# Builds the last commit (HEAD); uncommitted changes are not included.
+# Builds the working tree, including uncommitted changes to tracked and new files.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 version=$(sed -n 's/^project(star_term VERSION \([0-9.]*\)).*/\1/p' "$root/windows-cpp/CMakeLists.txt")
+# "0.8.2rc1" is packaged as 0.8.2~rc1, which RPM sorts before 0.8.2.
+suffix=$(sed -n 's/^set(STAR_TERM_VERSION "${PROJECT_VERSION}\([^"]*\)").*/\1/p' "$root/windows-cpp/CMakeLists.txt")
+version="$version${suffix:+~$suffix}"
 release=${ST_RELEASE:-0.1}
 out="$root/linux/dist"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$out"
-git -C "$root" archive --prefix="star-term-$version/" -o "$work/star-term-$version.tar.gz" HEAD \
+# A throwaway index captures the working tree without touching the real one.
+export GIT_INDEX_FILE="$work/index"
+git -C "$root" read-tree HEAD
+git -C "$root" add -A
+tree=$(git -C "$root" write-tree)
+unset GIT_INDEX_FILE
+git -C "$root" archive --prefix="star-term-$version/" -o "$work/star-term-$version.tar.gz" "$tree" \
     LICENSE linux windows-cpp/CMakeLists.txt windows-cpp/resources.qrc \
     windows-cpp/src windows-cpp/assets
-git -C "$root" show HEAD:linux/star-term.spec > "$work/star-term.spec"
+cp "$root/linux/star-term.spec" "$work/star-term.spec"
 
 [ $# -gt 0 ] || set -- 9 10
 for el in "$@"; do

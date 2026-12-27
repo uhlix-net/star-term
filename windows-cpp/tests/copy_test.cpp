@@ -62,6 +62,7 @@ private slots:
         QCOMPARE(effectiveTheme("dark", "Uhlix"), QString("Dark"));
         QCOMPARE(effectiveTheme("uhlix", "Default"), QString("Uhlix"));
         QCOMPARE(effectiveTheme("light", "Dracula"), QString("Dracula"));
+        setColorTheme("Uhlix");
         auto expected = QIcon(":/uhlix/terminal.svg").pixmap(24);
         QVERIFY(!expected.isNull());
         QCOMPARE(Icons::sshIcon().pixmap(24).toImage(), expected.toImage());

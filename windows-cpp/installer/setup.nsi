@@ -1,6 +1,10 @@
+!system 'C:\Users\huhl\signing\sign.cmd "U:\home\huhl\git-repos\star-term\windows-cpp\build\Release\star_term.exe"' = 0
+!uninstfinalize 'C:\Users\huhl\signing\sign.cmd "%1"' = 0
+!finalize 'C:\Users\huhl\signing\sign.cmd "%1"' = 0
+
 !define APPNAME "star_term"
 !define DISPLAYNAME "Star Term"
-!define VERSION "0.8.1"
+!define VERSION "0.8.2rc3"
 !define PUBLISHER "uhlix.net"
 ; Use a C++-specific key so we don't collide with the Python edition's "star_term" entry
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\StarTermCpp"

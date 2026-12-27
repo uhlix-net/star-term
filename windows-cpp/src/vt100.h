@@ -58,12 +58,20 @@ private:
     // History (oldest first)
     QVector<QVector<Cell>> m_history;
 
+    // Alternate screen (DEC private modes 47/1047/1049): the main buffer and
+    // cursor are parked here while a full-screen program is running.
+    bool m_altActive = false;
+    QVector<QVector<Cell>> m_mainScreen;
+    int  m_mainCursorX = 0, m_mainCursorY = 0;
+    Cell m_mainAttr;
+
     // Current SGR attributes
     Cell m_currentAttr;
 
     // Parser state machine
     enum class State { Normal, Escape, CSI, OSC } m_state = State::Normal;
     QString m_csiParam;
+    QByteArray m_utf8Pending;
     QChar   m_oscTerminator;
 
     // --- Internal helpers ---
@@ -71,6 +79,9 @@ private:
     void processESC(QChar ch);
     void processCSI(QChar finalByte);
     void processOSC();
+    void processPrivateCSI(QChar finalByte);
+    void enterAltScreen();
+    void leaveAltScreen();
 
     QVector<int> parseCsiParams(int defaultVal = 1) const;
 
@@ -82,6 +93,7 @@ private:
 
     void eraseDisplay(int mode);
     void eraseLine(int mode);
+    void eraseChars(int n);
 
     void scrollUp(int n);
     void scrollDown(int n);
