@@ -35,10 +35,10 @@ private slots:
     void removeKey();
 
 private:
-    QWidget *buildGeneralTab();
+    QWidget *buildGeneralTab(const QString &colorTheme);
     QWidget *buildShipTab();
     QWidget *buildTerminalTab(const QString &fontFamily, int fontSize,
-                              const QString &cursorStyle, const QString &colorTheme);
+                              const QString &cursorStyle);
     QWidget *buildSSHTab();
 
     QComboBox     *m_themeCombo       = nullptr;

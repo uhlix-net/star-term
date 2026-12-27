@@ -71,8 +71,9 @@
 
 static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.2rc3
+static const QString UPDATE_HISTORY = R"(Version 0.8.2rc4
 
+- The Theme list moved to the top of the Preferences > General tab.
 - The Light theme's terminal now uses the Campbell colors. The window stays light.
 - Starting an AI assistant, SSH or an interactive prompt such as Python now
   clears the window first. Earlier output stays in the scroll history.

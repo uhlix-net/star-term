@@ -169,7 +169,7 @@ Sessions and settings saved by the Python edition carry over automatically.
 
 ## Uhlix terminal background
 
-Choose a theme under **Settings → Preferences → Terminal → Theme**. It colors both
+Choose a theme under **Settings → Preferences → General → Theme**. It colors both
 the window and the terminal. **Uhlix** is the default for new profiles.
 
 With Uhlix active, the Star Term ship rotates slowly behind SSH and WSL text. On the

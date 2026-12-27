@@ -35,10 +35,9 @@ PreferencesDialog::PreferencesDialog(
     setWindowTitle("Preferences");
 
     QTabWidget *tabs = new QTabWidget;
-    QWidget *terminalTab = buildTerminalTab(fontFamily, fontSize, cursorStyle,
-                                            effectiveTheme(themeName, colorTheme));
-    tabs->addTab(buildGeneralTab(), "General");
-    tabs->addTab(terminalTab,       "Terminal");
+    // General comes first: it creates the theme list that the Ship tab reads.
+    tabs->addTab(buildGeneralTab(effectiveTheme(themeName, colorTheme)), "General");
+    tabs->addTab(buildTerminalTab(fontFamily, fontSize, cursorStyle), "Terminal");
     tabs->addTab(buildShipTab(),    "Ship");
     tabs->addTab(buildSSHTab(),     "SSH Key");
 
@@ -66,7 +65,7 @@ QWidget *PreferencesDialog::buildShipTab() {
 
     QJsonObject settings = loadSettings();
     auto *notice = new QLabel("These options are only available when the Uhlix theme "
-                              "is active. Choose it under Terminal > Theme.");
+                              "is active. Choose it under General > Theme.");
     notice->setObjectName("shipNotice");
     notice->setWordWrap(true);
     m_showShip = new QCheckBox("Show ship in terminal background");
@@ -112,8 +111,13 @@ QWidget *PreferencesDialog::buildShipTab() {
 }
 
 // -----------------------------------------------------------------------
-QWidget *PreferencesDialog::buildGeneralTab() {
+QWidget *PreferencesDialog::buildGeneralTab(const QString &colorTheme) {
     QWidget *w = new QWidget;
+
+    m_themeCombo = new QComboBox;
+    m_themeCombo->setObjectName("theme");
+    m_themeCombo->addItems(availableThemeNames());
+    m_themeCombo->setCurrentText(colorTheme);
 
     QJsonObject settings = loadSettings();
     m_debugCheck = new QCheckBox("Enable debug logging");
@@ -128,6 +132,7 @@ QWidget *PreferencesDialog::buildGeneralTab() {
     debugNote->setWordWrap(true);
 
     QFormLayout *form = new QFormLayout(w);
+    form->addRow("Theme:", m_themeCombo);
     form->addRow(m_debugCheck);
     form->addRow(debugNote);
     return w;
@@ -191,7 +196,7 @@ void PreferencesDialog::removeKey() {
 // -----------------------------------------------------------------------
 QWidget *PreferencesDialog::buildTerminalTab(
     const QString &fontFamily, int fontSize,
-    const QString &cursorStyle, const QString &colorTheme)
+    const QString &cursorStyle)
 {
     QWidget *w = new QWidget;
 
@@ -216,13 +221,7 @@ QWidget *PreferencesDialog::buildTerminalTab(
     m_copyCombo->addItem("Automatically on selection", true);
     m_copyCombo->setCurrentIndex(loadSettings().value("copy_on_select").toBool() ? 1 : 0);
 
-    m_themeCombo = new QComboBox;
-    m_themeCombo->setObjectName("theme");
-    m_themeCombo->addItems(availableThemeNames());
-    m_themeCombo->setCurrentText(colorTheme);
-
     QFormLayout *form = new QFormLayout(w);
-    form->addRow("Theme:",        m_themeCombo);
     form->addRow("Font:",         m_fontCombo);
     form->addRow("Size:",         m_sizeCombo);
     form->addRow("Cursor style:", m_cursorCombo);
