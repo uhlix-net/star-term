@@ -32,6 +32,7 @@ public slots:
     void openConnectionDialog();
     void openWslDialog();
     void openPreferencesDialog();
+    void refreshThemedIcons();
     void disconnectSession();
     void showAboutDialog();
     void showUpdatesDialog();

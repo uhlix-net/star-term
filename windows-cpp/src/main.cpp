@@ -5,6 +5,7 @@
 #include "debug.h"
 #include "icons.h"
 #include "mainwindow.h"
+#include "sessionhook.h"
 #include "theme.h"
 
 #ifdef _WIN32
@@ -70,8 +71,11 @@ int main(int argc, char *argv[]) {
         settings["theme"] = appearance;
         saveSettings(settings);
     }
+    setColorTheme(theme);   // before the first icon is drawn
     app.setStyleSheet(getStylesheet(appearance));
     app.setWindowIcon(Icons::appIcon());
+
+    installSessionHook();   // before any shell is started
 
     // Sizing lives in MainWindow so a restored geometry is not overridden here.
     MainWindow window;

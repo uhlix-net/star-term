@@ -71,7 +71,17 @@
 
 static const QString APP_VERSION = QStringLiteral(STAR_TERM_VERSION);
 
-static const QString UPDATE_HISTORY = R"(Version 0.8.1
+static const QString UPDATE_HISTORY = R"(Version 0.8.2rc3
+
+- The Light theme's terminal now uses the Campbell colors. The window stays light.
+- Starting an AI assistant, SSH or an interactive prompt such as Python now
+  clears the window first. Earlier output stays in the scroll history.
+- Icons now use a color scheme matched to each theme. The Uhlix theme is unchanged.
+- The Light theme is a softer gray.
+- Fixed old text showing through when terminal programs start or exit.
+- Full-screen programs now restore the previous screen when they close.
+
+Version 0.8.1
 
 - New Uhlix appearance with filled icons and a rotating ship. Adjust brightness, pause or hide it in Preferences > Ship.
 - One Theme list under Preferences > Terminal now colors both the window and the terminal. It replaces Application theme and Terminal colors.
@@ -1091,7 +1101,7 @@ void MainWindow::openPreferencesDialog() {
     connect(&dlg, &PreferencesDialog::colorThemePreviewRequested,
             this, [this](const QString &name) {
         setColorTheme(name);
-        for (SessionPane *pane : m_panes) pane->terminal->update();
+        refreshThemedIcons();
     });
 
     if (dlg.exec()) {
@@ -1121,6 +1131,15 @@ void MainWindow::openPreferencesDialog() {
         setColorTheme(prevColorTheme);
         for (SessionPane *pane : m_panes) pane->terminal->applyPreferences(settings);
     }
+    refreshThemedIcons();
+}
+
+// Themed icons pick their colors when drawn, so a repaint is enough; the
+// window icon is copied by the window system and has to be set again.
+void MainWindow::refreshThemedIcons() {
+    setWindowIcon(Icons::appIcon());
+    qApp->setWindowIcon(Icons::appIcon());
+    for (QWidget *widget : QApplication::allWidgets()) widget->update();
 }
 
 void MainWindow::showAboutDialog() {

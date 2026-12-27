@@ -42,24 +42,24 @@ static const ThemeColors UHLIX_COLORS = {
 };
 
 static ThemeColors LIGHT_COLORS = {
-    "#f3f3f3",  // BG            -- neutral window gray, no color cast
-    "#ffffff",  // PANEL_BG
-    "#fafafa",  // ELEVATED_BG   -- menus / toolbars, a hair above the window
-    "#d4d4d4",  // BORDER        -- neutral gray rules
-    "#1a1a1a",  // TEXT          -- near-black, ~15:1 on the window gray
-    "#6b6b6b",  // MUTED_TEXT    -- ~4.9:1 on the window gray
-    "#0067c0",  // ACCENT        -- standard blue; white text on it is ~5.6:1
-    "#005a9e",  // ACCENT_HOVER  -- focus rings / selected tab underline
-    "#cce4f7",  // SELECTION     -- conventional light selection fill
-    "#ffffff",  // INPUT_BG
-    "#fdfdfd",  // BUTTON_BG
-    "#f0f0f0",  // BUTTON_HOVER_BG
-    "#b3b3b3",  // BUTTON_HOVER_BORDER -- gray, so hover reads as depth not color
-    "#ebebeb",  // DISABLED_BG
-    "#ededed",  // ITEM_HOVER_BG
-    "#c4c4c4",  // SCROLLBAR_HANDLE
-    "#a0a0a0",  // SCROLLBAR_HANDLE_HOVER
-    "#c42b1c",  // ERROR_TEXT    -- standard error red, legible on white
+    "#dfe1e5",  // BG
+    "#e9ebee",  // PANEL_BG
+    "#e2e4e8",  // ELEVATED_BG
+    "#c3c7ce",  // BORDER
+    "#1f2328",  // TEXT
+    "#54595f",  // MUTED_TEXT
+    "#0067c0",  // ACCENT
+    "#005a9e",  // ACCENT_HOVER
+    "#c2daf0",  // SELECTION
+    "#f0f1f3",  // INPUT_BG
+    "#eceef0",  // BUTTON_BG
+    "#f4f5f7",  // BUTTON_HOVER_BG
+    "#9ea3ab",  // BUTTON_HOVER_BORDER
+    "#d9dbdf",  // DISABLED_BG
+    "#dcdfe4",  // ITEM_HOVER_BG
+    "#b4b8bf",  // SCROLLBAR_HANDLE
+    "#94999f",  // SCROLLBAR_HANDLE_HOVER
+    "#b3261a",  // ERROR_TEXT
 };
 
 // -----------------------------------------------------------------------

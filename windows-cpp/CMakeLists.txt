@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(star_term VERSION 0.8.1)
-set(STAR_TERM_VERSION "${PROJECT_VERSION}")
+project(star_term VERSION 0.8.2)
+set(STAR_TERM_VERSION "${PROJECT_VERSION}rc3")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,7 +34,9 @@ set(SOURCES
     src/debug.cpp
     src/theme.cpp
     src/icons.cpp
+    src/icontheme.cpp
     src/vt100.cpp
+    src/sessionhook.cpp
     src/starship.cpp
     src/terminalwidget.cpp
     src/sshsession.cpp
@@ -55,9 +57,11 @@ set(HEADERS
     src/colors.h
     src/theme.h
     src/icons.h
+    src/icontheme.h
     src/secretstore.h
     src/sessiondialog.h
     src/vt100.h
+    src/sessionhook.h
     src/terminalwidget.h
     src/terminalsession.h
     src/sshsession.h

@@ -107,27 +107,31 @@ void VT100Screen::resize(int newCols, int newRows) {
     // Adjust scroll region if it was tracking the full screen
     bool fullRegion = (m_scrollTop == 0 && m_scrollBottom == m_rows - 1);
 
-    // Enlarge or shrink rows
-    while (m_screen.size() < newRows) {
-        m_screen.append(QVector<Cell>(newCols));
-        for (auto &c : m_screen.last()) { c.ch=' '; c.fg="default"; c.bg="default"; }
-    }
-    while (m_screen.size() > newRows) {
-        pushToHistory(m_screen.first());
-        m_screen.removeFirst();
-    }
-
-    // Adjust column count
-    for (auto &row : m_screen) {
-        if (row.size() < newCols) {
-            while (row.size() < newCols) {
-                Cell blank; blank.ch=' '; blank.fg="default"; blank.bg="default";
-                row.append(blank);
-            }
-        } else if (row.size() > newCols) {
-            row.resize(newCols);
+    auto fit = [&](QVector<QVector<Cell>> &buffer, bool keepHistory) {
+        // Enlarge or shrink rows
+        while (buffer.size() < newRows) {
+            buffer.append(QVector<Cell>(newCols));
+            for (auto &c : buffer.last()) { c.ch=' '; c.fg="default"; c.bg="default"; }
         }
-    }
+        while (buffer.size() > newRows) {
+            if (keepHistory) pushToHistory(buffer.first());
+            buffer.removeFirst();
+        }
+
+        // Adjust column count
+        for (auto &row : buffer) {
+            if (row.size() < newCols) {
+                while (row.size() < newCols) {
+                    Cell blank; blank.ch=' '; blank.fg="default"; blank.bg="default";
+                    row.append(blank);
+                }
+            } else if (row.size() > newCols) {
+                row.resize(newCols);
+            }
+        }
+    };
+    fit(m_screen, !m_altActive);
+    if (m_altActive) fit(m_mainScreen, true);
 
     m_cols = newCols;
     m_rows = newRows;
@@ -147,18 +151,28 @@ void VT100Screen::resize(int newCols, int newRows) {
 // -----------------------------------------------------------------------
 // Feed
 // -----------------------------------------------------------------------
-void VT100Screen::feed(const QByteArray &data) {
+void VT100Screen::feed(const QByteArray &input) {
+    // A read can end in the middle of a UTF-8 character: finish it next time.
+    const QByteArray data = m_utf8Pending + input;
+    m_utf8Pending.clear();
     for (int i = 0; i < data.size(); ++i) {
         unsigned char byte = static_cast<unsigned char>(data[i]);
         QChar ch = QChar(byte);  // single-byte for now
 
         // Handle UTF-8 multi-byte sequences (simplified: just decode 2-4 bytes)
-        if (byte >= 0xC0 && i + 1 < data.size()) {
+        if (byte >= 0xC0) {
             uint codepoint = 0;
             int extra = 0;
             if ((byte & 0xE0) == 0xC0) { codepoint = byte & 0x1F; extra = 1; }
             else if ((byte & 0xF0) == 0xE0) { codepoint = byte & 0x0F; extra = 2; }
             else if ((byte & 0xF8) == 0xF0) { codepoint = byte & 0x07; extra = 3; }
+
+            if (extra > 0 && i + extra >= data.size()) {
+                bool partial = true;
+                for (int k = i + 1; k < data.size(); ++k)
+                    partial = partial && (static_cast<unsigned char>(data[k]) & 0xC0) == 0x80;
+                if (partial) { m_utf8Pending = data.mid(i); break; }
+            }
 
             if (extra > 0 && i + extra < data.size()) {
                 bool valid = true;
@@ -241,6 +255,8 @@ void VT100Screen::processChar(QChar ch) {
             m_currentAttr = Cell();
             m_scrollTop = 0;
             m_scrollBottom = m_rows - 1;
+            m_altActive = false;
+            m_mainScreen.clear();
             m_state = State::Normal;
         } else {
             m_state = State::Normal; // unknown Esc sequence
@@ -304,6 +320,14 @@ QVector<int> VT100Screen::parseCsiParams(int defaultVal) const {
 // CSI dispatcher
 // -----------------------------------------------------------------------
 void VT100Screen::processCSI(QChar final) {
+    // A '?', '<', '=' or '>' prefix makes this a different command from the
+    // plain one with the same final byte (e.g. "CSI < u" is a keyboard
+    // protocol request, not "restore cursor").
+    if (!m_csiParam.isEmpty() && QString("?<=>").contains(m_csiParam.front())) {
+        processPrivateCSI(final);
+        return;
+    }
+
     QVector<int> p = parseCsiParams(0);
     int p0 = p.value(0, 0);
 
@@ -332,6 +356,7 @@ void VT100Screen::processCSI(QChar final) {
     }
     case 'J': eraseDisplay(p0); break;
     case 'K': eraseLine(p0);    break;
+    case 'X': eraseChars(p0 ? p0 : 1); break;
     case 'L': insertLines(p0 ? p0 : 1); break;
     case 'M': deleteLines(p0 ? p0 : 1); break;
     case 'P': deleteChars(p0 ? p0 : 1); break;
@@ -357,14 +382,6 @@ void VT100Screen::processCSI(QChar final) {
         m_cursorX = m_savedCursorX;
         m_cursorY = m_savedCursorY;
         break;
-    case 'h': // set mode
-        if (m_csiParam == "?25") m_cursorHidden = false;
-        // ?1049 alternate screen — stub
-        break;
-    case 'l': // reset mode
-        if (m_csiParam == "?25") m_cursorHidden = true;
-        // ?1049 alternate screen — stub
-        break;
     case 'n': // DSR
         break;
     case 'd': // line position absolute
@@ -373,6 +390,48 @@ void VT100Screen::processCSI(QChar final) {
     default:
         break;
     }
+}
+
+// -----------------------------------------------------------------------
+// DEC private modes and the alternate screen
+// -----------------------------------------------------------------------
+void VT100Screen::processPrivateCSI(QChar final) {
+    if (m_csiParam.front() != '?' || (final != 'h' && final != 'l'))
+        return;   // unsupported: ignore
+
+    const bool set = (final == 'h');
+    for (int mode : parseCsiParams(0)) {
+        if (mode == 25) {
+            m_cursorHidden = !set;
+        } else if (mode == 47 || mode == 1047 || mode == 1049) {
+            if (set) enterAltScreen();
+            else     leaveAltScreen();
+        }
+    }
+}
+
+void VT100Screen::enterAltScreen() {
+    if (m_altActive) return;
+    m_altActive   = true;
+    m_mainScreen  = m_screen;
+    m_mainCursorX = m_cursorX;
+    m_mainCursorY = m_cursorY;
+    m_mainAttr    = m_currentAttr;
+    for (auto &row : m_screen) row = blankLine();
+    m_scrollTop    = 0;
+    m_scrollBottom = m_rows - 1;
+}
+
+void VT100Screen::leaveAltScreen() {
+    if (!m_altActive) return;
+    m_altActive   = false;
+    m_screen      = m_mainScreen;
+    m_mainScreen.clear();
+    m_cursorX     = std::min(m_mainCursorX, m_cols - 1);
+    m_cursorY     = std::min(m_mainCursorY, m_rows - 1);
+    m_currentAttr = m_mainAttr;
+    m_scrollTop    = 0;
+    m_scrollBottom = m_rows - 1;
 }
 
 // -----------------------------------------------------------------------
@@ -416,7 +475,7 @@ void VT100Screen::newline() {
 void VT100Screen::scrollRegionUp(int n) {
     for (int i = 0; i < n; ++i) {
         // push top line of region to history if it's the top of screen
-        if (m_scrollTop == 0) {
+        if (m_scrollTop == 0 && !m_altActive) {
             pushToHistory(m_screen[0]);
         }
         // Move lines up within region
@@ -461,11 +520,13 @@ void VT100Screen::eraseDisplay(int mode) {
         for (int x = 0; x <= m_cursorX; ++x)
             m_screen[m_cursorY][x] = Cell();
         break;
-    case 2: // all
-    case 3: // all + scrollback (treat same as 2)
+    case 2: // all (the cursor does not move)
         for (int r = 0; r < m_rows; ++r)
             m_screen[r] = blankLine();
-        m_cursorX = m_cursorY = 0;
+        break;
+    case 3: // scrollback only
+        m_history.clear();
+        m_scrollOffset = 0;
         break;
     }
 }
@@ -484,6 +545,14 @@ void VT100Screen::eraseLine(int mode) {
         m_screen[m_cursorY] = blankLine();
         break;
     }
+}
+
+// ECH: blank n cells from the cursor without moving it.  ConPTY uses this
+// instead of writing runs of spaces.
+void VT100Screen::eraseChars(int n) {
+    const int end = m_cursorX + std::min(n, m_cols - m_cursorX);
+    for (int x = m_cursorX; x < end; ++x)
+        m_screen[m_cursorY][x] = Cell();
 }
 
 // -----------------------------------------------------------------------
