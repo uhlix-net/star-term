@@ -4,7 +4,7 @@
 
 !define APPNAME "star_term"
 !define DISPLAYNAME "Star Term"
-!define VERSION "0.8.2"
+!define VERSION "0.8.3"
 !define PUBLISHER "uhlix.net"
 ; Use a C++-specific key so we don't collide with the Python edition's "star_term" entry
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\StarTermCpp"
