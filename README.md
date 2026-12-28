@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/release-0.8.2.png" alt="Star Term 0.8.2" width="100%">
+  <img src="docs/release-0.8.3.png" alt="Star Term 0.8.3" width="100%">
 </p>
 
 # Star Term

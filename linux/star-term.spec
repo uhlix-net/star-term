@@ -54,6 +54,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/star-term.desktop
 %{_datadir}/icons/hicolor/512x512/apps/star-term.png
 
 %changelog
+* Mon Dec 28 2026 Hank Uhl - 0.8.3-1
+- Release 0.8.3
+
 * Sun Dec 27 2026 Hank Uhl - 0.8.3~rc1-0.1
 - Fix the side panel sticking wide during file transfers
 - Show the FreeRDP error when a Remote Desktop session fails
