@@ -307,6 +307,9 @@ QTabWidget::pane {
     border-radius: 3px;
     top: -1px;
 }
+QTabWidget::tab-bar {
+    alignment: left;   /* macOS centers tabs otherwise */
+}
 QTabBar::tab {
     background: %3;
     color: %6;

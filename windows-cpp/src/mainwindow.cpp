@@ -20,8 +20,10 @@
 #endif
 #include "terminalwidget.h"
 #include "theme.h"
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN)
 #include "rdppane.h"
+#elif defined(Q_OS_MACOS)
+#include "rdppane_mac.h"
 #else
 #include "rdppane_linux.h"
 #endif

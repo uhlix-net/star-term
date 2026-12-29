@@ -1,7 +1,6 @@
 #include "rdppane_linux.h"
 #include "debug.h"
 
-#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -16,32 +15,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-#ifndef Q_OS_MACOS
 #include <xcb/xcb.h>
-#endif
-
-namespace {
-
-QString findFreeRdp()
-{
-#ifdef Q_OS_MACOS
-    // The copy inside the app comes first. Finder does not put Homebrew on PATH.
-    const QString bundled = QStandardPaths::findExecutable(
-        "sdl-freerdp", { QCoreApplication::applicationDirPath() + "/../Helpers" });
-    if (!bundled.isEmpty()) return bundled;
-    for (const char *program : { "sdl-freerdp", "xfreerdp" }) {
-        QString path = QStandardPaths::findExecutable(program);
-        if (path.isEmpty())
-            path = QStandardPaths::findExecutable(program, { "/opt/homebrew/bin", "/usr/local/bin" });
-        if (!path.isEmpty()) return path;
-    }
-    return QString();
-#else
-    return QStandardPaths::findExecutable("xfreerdp");
-#endif
-}
-
-} // namespace
 
 RdpPane::RdpPane(const QJsonObject &session, QWidget *parent)
     : QWidget(parent)
@@ -133,7 +107,6 @@ bool RdpPane::eventFilter(QObject *watched, QEvent *event)
 // changing and asks the server for the new resolution.
 void RdpPane::resizeRemoteWindow()
 {
-#ifndef Q_OS_MACOS
     auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
     if (!x11 || !m_process) return;
     xcb_connection_t *c = x11->connection();
@@ -150,7 +123,6 @@ void RdpPane::resizeRemoteWindow()
                              values);
     free(tree);
     xcb_flush(c);
-#endif
 }
 
 bool RdpPane::promptForCredentials()
@@ -194,13 +166,9 @@ void RdpPane::connectToHost()
 {
     if (m_process) return;
 
-    const QString freerdp = findFreeRdp();
+    const QString freerdp = QStandardPaths::findExecutable("xfreerdp");
     if (freerdp.isEmpty()) {
-#ifdef Q_OS_MACOS
-        showStatus("FreeRDP is missing from Star Term. Reinstall it from the disk image.", false);
-#else
         showStatus("FreeRDP is not installed. Install it with: sudo dnf install freerdp", false);
-#endif
         return;
     }
     if (!promptForCredentials()) {

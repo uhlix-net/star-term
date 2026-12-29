@@ -8,6 +8,7 @@
       "name": "libssh2",
       "features": ["openssl"]
     },
-    "openssl"
+    "openssl",
+    { "name": "cjson", "platform": "osx" }
   ]
 }
