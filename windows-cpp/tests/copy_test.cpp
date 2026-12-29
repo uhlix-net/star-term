@@ -142,7 +142,14 @@ private slots:
             QApplication::sendEvent(&terminal, &move);
             QTest::mouseRelease(&terminal, Qt::LeftButton, {}, to);
         };
+        // macOS: Command copies and pastes, the Control key goes to the shell.
+#ifdef Q_OS_MACOS
+        const Qt::KeyboardModifier shellModifier = Qt::MetaModifier;
+#else
+        const Qt::KeyboardModifier shellModifier = Qt::ControlModifier;
+#endif
         auto ctrlC = [&] { QTest::keyClick(&terminal, Qt::Key_C, Qt::ControlModifier); };
+        auto interrupt = [&] { QTest::keyClick(&terminal, Qt::Key_C, shellModifier); };
 
         drag(first, last);
         QCOMPARE(clipboard->text(), QString("unchanged"));
@@ -151,7 +158,7 @@ private slots:
         QVERIFY(sent.isEmpty());
 
         QTest::mouseClick(&terminal, Qt::LeftButton, {}, first);
-        ctrlC();
+        interrupt();
         QCOMPARE(sent, QByteArray(1, 3));
 
         sent.clear();
@@ -165,14 +172,14 @@ private slots:
         QCOMPARE(clipboard->text(), QString("unchanged"));
         drag(last, first);
         QCOMPARE(clipboard->text(), QString("hello"));
-        ctrlC();
+        interrupt();
         QCOMPARE(sent, QByteArray(2, 3));
 
         sent.clear();
         QTest::mouseClick(&terminal, Qt::RightButton, {}, first);
         QCOMPARE(sent, QByteArray("hello"));
         sent.clear();
-        QTest::keyClick(&terminal, Qt::Key_V, Qt::ControlModifier);
+        QTest::keyClick(&terminal, Qt::Key_V, shellModifier);
         QCOMPARE(sent, QByteArray(1, 0x16));
     }
 };

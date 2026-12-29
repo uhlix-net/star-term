@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # vcpkg toolchain should be set via -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)
 find_package(OpenSSL REQUIRED)
-if(WIN32)
+if(WIN32 OR APPLE)
     find_package(Libssh2 REQUIRED)
 else()
     # Distribution packages provide pkg-config files, not always CMake ones.
@@ -87,8 +87,12 @@ if(WIN32)
     )
     list(APPEND HEADERS src/wslsession.h src/wsldialog.h src/rdppane.h src/rdpcredprompt.h)
 else()
+    if(APPLE)
+        list(APPEND SOURCES src/secretstore_mac.cpp)
+    else()
+        list(APPEND SOURCES src/secretstore_linux.cpp)
+    endif()
     list(APPEND SOURCES
-        src/secretstore_linux.cpp
         src/localsession.cpp
         src/rdppane_linux.cpp
     )
@@ -106,7 +110,7 @@ if(WIN32)
         ${APP_RESOURCES}
     )
 else()
-    qt_add_executable(star_term
+    qt_add_executable(star_term MACOSX_BUNDLE
         ${SOURCES}
         ${HEADERS}
         ${APP_RESOURCES}
@@ -141,6 +145,13 @@ target_link_libraries(star_term PRIVATE
 if(WIN32)
     # crypt32: DPAPI (CryptProtectData) for stored SSH key passphrases.
     target_link_libraries(star_term PRIVATE ws2_32 crypt32 Qt6::AxContainer)
+elseif(APPLE)
+    target_link_libraries(star_term PRIVATE "-framework Security" "-framework CoreFoundation")
+    set_target_properties(star_term PROPERTIES
+        OUTPUT_NAME "Star Term"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/../macos/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
 else()
     # util: forkpty() for the local shell tab.
     target_link_libraries(star_term PRIVATE PkgConfig::LIBSECRET PkgConfig::XCB util)

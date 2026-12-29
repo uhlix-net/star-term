@@ -217,7 +217,11 @@ QWidget *PreferencesDialog::buildTerminalTab(
     m_cursorCombo->setCurrentText(cursorStyle == "block" ? "Block" : "Underline");
 
     m_copyCombo = new QComboBox;
+#ifdef Q_OS_MACOS
+    m_copyCombo->addItem("Press Command+C", false);
+#else
     m_copyCombo->addItem("Press Ctrl+C", false);
+#endif
     m_copyCombo->addItem("Automatically on selection", true);
     m_copyCombo->setCurrentIndex(loadSettings().value("copy_on_select").toBool() ? 1 : 0);
 

@@ -2,8 +2,11 @@
 #include <QtGlobal>
 
 // Terminal font used until the user picks one.
-#ifdef Q_OS_WIN
+#include <QtGlobal>
+#if defined(Q_OS_WIN)
 inline constexpr const char *DEFAULT_TERMINAL_FONT = "Courier New";
+#elif defined(Q_OS_MACOS)
+inline constexpr const char *DEFAULT_TERMINAL_FONT = "Menlo";
 #else
 inline constexpr const char *DEFAULT_TERMINAL_FONT = "DejaVu Sans Mono";
 #endif

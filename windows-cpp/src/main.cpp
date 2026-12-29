@@ -12,6 +12,9 @@
 #ifdef _WIN32
 #  include <windows.h>
 #endif
+#ifdef Q_OS_MACOS
+#  include <csignal>
+#endif
 
 // -----------------------------------------------------------------------
 // Crash / unhandled exception handler (writes to debug.log)
@@ -52,6 +55,10 @@ int main(int argc, char *argv[]) {
 
     // Install terminate handler for crash logging
     g_prevTerminate = std::set_terminate(terminateHandler);
+
+#ifdef Q_OS_MACOS
+    std::signal(SIGPIPE, SIG_IGN);   // a dropped SSH connection must not end the app
+#endif
 
 #ifdef Q_OS_LINUX
     // RDP embeds FreeRDP's window in a tab, which only X11 allows. On Wayland
