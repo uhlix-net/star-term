@@ -1,0 +1,13 @@
+{
+  "name": "star-term-freerdp-deps",
+  "version": "1.0.0",
+  "builtin-baseline": "d4482280f57e6bd76281d62d2ae5ead9f0597e7b",
+  "dependencies": [
+    "cjson",
+    { "name": "freetype", "default-features": false },
+    "openssl",
+    "sdl3",
+    "sdl3-ttf",
+    "zlib"
+  ]
+}
