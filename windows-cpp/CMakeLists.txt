@@ -87,16 +87,15 @@ if(WIN32)
     )
     list(APPEND HEADERS src/wslsession.h src/wsldialog.h src/rdppane.h src/rdpcredprompt.h)
 else()
+    list(APPEND SOURCES src/localsession.cpp)
+    list(APPEND HEADERS src/localsession.h)
     if(APPLE)
-        list(APPEND SOURCES src/secretstore_mac.cpp)
+        list(APPEND SOURCES src/secretstore_mac.cpp src/rdppane_mac.cpp src/rdpsession_mac.cpp)
+        list(APPEND HEADERS src/rdppane_mac.h src/rdpsession_mac.h)
     else()
-        list(APPEND SOURCES src/secretstore_linux.cpp)
+        list(APPEND SOURCES src/secretstore_linux.cpp src/rdppane_linux.cpp)
+        list(APPEND HEADERS src/rdppane_linux.h)
     endif()
-    list(APPEND SOURCES
-        src/localsession.cpp
-        src/rdppane_linux.cpp
-    )
-    list(APPEND HEADERS src/localsession.h src/rdppane_linux.h)
 endif()
 
 if(WIN32)
@@ -146,7 +145,13 @@ if(WIN32)
     # crypt32: DPAPI (CryptProtectData) for stored SSH key passphrases.
     target_link_libraries(star_term PRIVATE ws2_32 crypt32 Qt6::AxContainer)
 elseif(APPLE)
-    target_link_libraries(star_term PRIVATE "-framework Security" "-framework CoreFoundation")
+    # Static FreeRDP from macos/build-freerdp.sh, for Remote Desktop in a tab.
+    find_package(cJSON CONFIG REQUIRED)   # FreeRDP's JSON library
+    find_package(WinPR 3 REQUIRED)
+    find_package(FreeRDP 3 REQUIRED)
+    find_package(FreeRDP-Client 3 REQUIRED)
+    target_link_libraries(star_term PRIVATE freerdp-client freerdp winpr cjson
+        "-framework Security" "-framework CoreFoundation")
     set_target_properties(star_term PROPERTIES
         OUTPUT_NAME "Star Term"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/../macos/Info.plist.in"
