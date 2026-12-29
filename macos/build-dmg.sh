@@ -34,6 +34,14 @@ mkdir -p "$app/Contents/Resources"
 iconutil -c icns "$work/star-term.iconset" -o "$app/Contents/Resources/star-term.icns"
 
 "$QT_DIR/bin/macdeployqt" "$app"
+
+# Remote Desktop client, added after macdeployqt: it is self-contained.
+"$here/build-freerdp.sh" "${FREERDP_DIR:-$here/build/freerdp}"
+freerdp=${FREERDP_DIR:-$here/build/freerdp}
+mkdir -p "$app/Contents/Helpers"
+cp "$freerdp/sdl-freerdp" "$app/Contents/Helpers/"
+ditto "$freerdp/licenses" "$app/Contents/Resources/licenses"
+codesign --force --sign - "$app/Contents/Helpers/sdl-freerdp"
 codesign --force --deep --sign - "$app"      # signing comes last
 codesign --verify --deep --strict "$app"
 

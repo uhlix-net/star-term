@@ -1,6 +1,7 @@
 #include "rdppane_linux.h"
 #include "debug.h"
 
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -24,7 +25,10 @@ namespace {
 QString findFreeRdp()
 {
 #ifdef Q_OS_MACOS
-    // Finder does not put Homebrew on PATH.
+    // The copy inside the app comes first. Finder does not put Homebrew on PATH.
+    const QString bundled = QStandardPaths::findExecutable(
+        "sdl-freerdp", { QCoreApplication::applicationDirPath() + "/../Helpers" });
+    if (!bundled.isEmpty()) return bundled;
     for (const char *program : { "sdl-freerdp", "xfreerdp" }) {
         QString path = QStandardPaths::findExecutable(program);
         if (path.isEmpty())
@@ -193,7 +197,7 @@ void RdpPane::connectToHost()
     const QString freerdp = findFreeRdp();
     if (freerdp.isEmpty()) {
 #ifdef Q_OS_MACOS
-        showStatus("FreeRDP is not installed. Install it with: brew install freerdp", false);
+        showStatus("FreeRDP is missing from Star Term. Reinstall it from the disk image.", false);
 #else
         showStatus("FreeRDP is not installed. Install it with: sudo dnf install freerdp", false);
 #endif
