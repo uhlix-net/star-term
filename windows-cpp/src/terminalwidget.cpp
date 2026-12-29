@@ -430,6 +430,25 @@ void TerminalWidget::keyPressEvent(QKeyEvent *event) {
         return;
     }
 
+#ifdef Q_OS_MACOS
+    // Qt reports Command as ControlModifier and the Control key as
+    // MetaModifier. Command is for copy and paste; Control goes to the shell.
+    if (mods & Qt::ControlModifier) {
+        if (key == Qt::Key_V) {
+            paste();
+        } else if (key == Qt::Key_C && (mods & Qt::ShiftModifier)) {
+            QApplication::clipboard()->setText(m_screen.display().join('\n'));
+        } else if (key == Qt::Key_C && m_selActive) {
+            QApplication::clipboard()->setText(selectedText());
+        } else {
+            event->ignore();
+            return;
+        }
+        event->accept();
+        return;
+    }
+#endif
+
     // Scrollback paging: Shift+PageUp / Shift+PageDown
     if (key == Qt::Key_PageUp && (mods & Qt::ShiftModifier)) {
         scrollLines(-m_screen.rows());
@@ -480,7 +499,12 @@ QByteArray TerminalWidget::keyToBytes(QKeyEvent *event) {
     if (!special.isEmpty()) return special;
 
     // Ctrl+A..Z → \x01..\x1a
-    if ((mods & Qt::ControlModifier) && key >= Qt::Key_A && key <= Qt::Key_Z) {
+#ifdef Q_OS_MACOS
+    const Qt::KeyboardModifier ctrl = Qt::MetaModifier;
+#else
+    const Qt::KeyboardModifier ctrl = Qt::ControlModifier;
+#endif
+    if ((mods & ctrl) && key >= Qt::Key_A && key <= Qt::Key_Z) {
         return QByteArray(1, static_cast<char>(key - Qt::Key_A + 1));
     }
 

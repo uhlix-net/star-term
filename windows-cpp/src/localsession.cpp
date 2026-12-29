@@ -10,10 +10,14 @@
 #include <cstring>
 #include <fcntl.h>
 #include <poll.h>
-#include <pty.h>
 #include <pwd.h>
 #include <sys/ioctl.h>
+#ifdef Q_OS_MACOS
+#include <util.h>
+#else
+#include <pty.h>
 #include <sys/syscall.h>
+#endif
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -76,8 +80,20 @@ void LocalSession::run() {
     QList<char *> env;
     for (char **e = environ; *e; ++e)
         if (std::strncmp(*e, "TERM=", 5) != 0) env << *e;
-    env << termVar << nullptr;
-    char *const argv[] = { shell.data(), nullptr };
+    env << termVar;
+#ifdef Q_OS_MACOS
+    // Apps opened from Finder get no locale, and macOS terminals start login
+    // shells (that is where PATH is set up).
+    static char langVar[] = "LANG=en_US.UTF-8";
+    if (!qEnvironmentVariableIsSet("LANG") && !qEnvironmentVariableIsSet("LC_ALL"))
+        env << langVar;
+    QByteArray argv0 = "-" + shell.mid(shell.lastIndexOf('/') + 1);
+    const int maxFd = static_cast<int>(qBound(256L, ::sysconf(_SC_OPEN_MAX), 65536L));
+#else
+    QByteArray argv0 = shell;
+#endif
+    env << nullptr;
+    char *const argv[] = { argv0.data(), nullptr };
 
     winsize ws {};
     {
@@ -95,10 +111,14 @@ void LocalSession::run() {
     }
     if (pid == 0) {
         // Keep SSH sockets and log files of this process out of the shell.
+#ifdef Q_OS_MACOS
+        for (int fd = 3; fd < maxFd; ++fd) ::close(fd);
+#else
         ::syscall(SYS_close_range, 3U, ~0U, 0U);
+#endif
         ::signal(SIGPIPE, SIG_DFL);
         if (::chdir(home.constData()) != 0 && ::chdir("/") != 0) ::_exit(126);
-        ::execve(argv[0], argv, env.data());
+        ::execve(shell.constData(), argv, env.data());
         ::_exit(127);
     }
 

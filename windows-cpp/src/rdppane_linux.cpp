@@ -15,7 +15,29 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#ifndef Q_OS_MACOS
 #include <xcb/xcb.h>
+#endif
+
+namespace {
+
+QString findFreeRdp()
+{
+#ifdef Q_OS_MACOS
+    // Finder does not put Homebrew on PATH.
+    for (const char *program : { "sdl-freerdp", "xfreerdp" }) {
+        QString path = QStandardPaths::findExecutable(program);
+        if (path.isEmpty())
+            path = QStandardPaths::findExecutable(program, { "/opt/homebrew/bin", "/usr/local/bin" });
+        if (!path.isEmpty()) return path;
+    }
+    return QString();
+#else
+    return QStandardPaths::findExecutable("xfreerdp");
+#endif
+}
+
+} // namespace
 
 RdpPane::RdpPane(const QJsonObject &session, QWidget *parent)
     : QWidget(parent)
@@ -107,6 +129,7 @@ bool RdpPane::eventFilter(QObject *watched, QEvent *event)
 // changing and asks the server for the new resolution.
 void RdpPane::resizeRemoteWindow()
 {
+#ifndef Q_OS_MACOS
     auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
     if (!x11 || !m_process) return;
     xcb_connection_t *c = x11->connection();
@@ -123,6 +146,7 @@ void RdpPane::resizeRemoteWindow()
                              values);
     free(tree);
     xcb_flush(c);
+#endif
 }
 
 bool RdpPane::promptForCredentials()
@@ -166,9 +190,13 @@ void RdpPane::connectToHost()
 {
     if (m_process) return;
 
-    const QString freerdp = QStandardPaths::findExecutable("xfreerdp");
+    const QString freerdp = findFreeRdp();
     if (freerdp.isEmpty()) {
+#ifdef Q_OS_MACOS
+        showStatus("FreeRDP is not installed. Install it with: brew install freerdp", false);
+#else
         showStatus("FreeRDP is not installed. Install it with: sudo dnf install freerdp", false);
+#endif
         return;
     }
     if (!promptForCredentials()) {
